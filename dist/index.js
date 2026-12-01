@@ -28049,6 +28049,12 @@ var zAppAssetLibraryPlacementCommonRelationships = object({
       type: _enum(["appStoreVersionExperimentTreatmentLocalizations"]),
       id: string2()
     }).optional()
+  }).optional(),
+  retentionMessageVersion: object({
+    data: object({
+      type: _enum(["retentionMessageVersions"]),
+      id: string2()
+    }).optional()
   }).optional()
 });
 var zAppAssetLibraryPlacementImageRelationships = zAppAssetLibraryPlacementCommonRelationships.and(object({
@@ -31002,6 +31008,83 @@ var zPromotedPurchaseUpdateRequest = object({
     }).optional()
   })
 });
+var zRetentionMessageLocalizationCreateRequest = object({
+  data: object({
+    type: _enum(["retentionMessageLocalizations"]),
+    attributes: object({
+      locale: string2(),
+      header: string2().nullish(),
+      body: string2().nullish()
+    }),
+    relationships: object({
+      retentionMessageVersion: object({
+        data: object({
+          type: _enum(["retentionMessageVersions"]),
+          id: string2()
+        })
+      })
+    })
+  })
+});
+var zRetentionMessageLocalizationUpdateRequest = object({
+  data: object({
+    type: _enum(["retentionMessageLocalizations"]),
+    id: string2(),
+    attributes: object({
+      header: string2().nullish(),
+      body: string2().nullish()
+    }).optional()
+  })
+});
+var zRetentionMessageVersionCreateRequest = object({
+  data: object({
+    type: _enum(["retentionMessageVersions"]),
+    relationships: object({
+      retentionMessage: object({
+        data: object({
+          type: _enum(["retentionMessages"]),
+          id: string2()
+        })
+      }),
+      placement: object({
+        data: object({
+          type: _enum(["appAssetLibraryPlacements"]),
+          id: string2()
+        }).optional()
+      }).optional()
+    })
+  })
+});
+var zRetentionMessageCreateRequest = object({
+  data: object({
+    type: _enum(["retentionMessages"]),
+    attributes: object({
+      referenceName: string2()
+    }),
+    relationships: object({
+      app: object({
+        data: object({
+          type: _enum(["apps"]),
+          id: string2()
+        })
+      })
+    })
+  })
+});
+var zRetentionOfferPriceInlineCreate = object({
+  type: _enum(["retentionOfferPrices"]),
+  id: string2().optional()
+});
+var zRetentionOfferUpdateRequest = object({
+  data: object({
+    type: _enum(["retentionOffers"]),
+    id: string2(),
+    attributes: object({
+      customerEligibilityPaidSubscriptionDurationInMonths: int().nullish(),
+      customerEligibilityWaitBetweenOffersInMonths: int().nullish()
+    }).optional()
+  })
+});
 var zReviewSubmissionItemCreateRequest = object({
   data: object({
     type: _enum(["reviewSubmissionItems"]),
@@ -31105,6 +31188,12 @@ var zReviewSubmissionItemCreateRequest = object({
       subscriptionGroupVersion: object({
         data: object({
           type: _enum(["subscriptionGroupVersions"]),
+          id: string2()
+        }).optional()
+      }).optional(),
+      retentionMessageVersion: object({
+        data: object({
+          type: _enum(["retentionMessageVersions"]),
           id: string2()
         }).optional()
       }).optional()
@@ -31518,6 +31607,21 @@ var zSubscriptionPlanAvailabilityUpdateRequest = object({
 var zSubscriptionPricePointInlineCreate = object({
   type: _enum(["subscriptionPricePoints"]),
   id: string2().optional()
+});
+var zSubscriptionPriceTierInlineCreate = object({
+  type: _enum(["subscriptionPriceTiers"]),
+  id: string2().optional(),
+  attributes: object({
+    minQuantity: int().nullish()
+  }).optional(),
+  relationships: object({
+    subscriptionPricePoint: object({
+      data: object({
+        type: _enum(["subscriptionPricePoints"]),
+        id: string2()
+      }).optional()
+    }).optional()
+  }).optional()
 });
 var zSubscriptionPromotionalOfferPriceInlineCreate = object({
   type: _enum(["subscriptionPromotionalOfferPrices"]),
@@ -32072,6 +32176,18 @@ var zSubscriptionIntroductoryOffersLinkagesRequest = object({
 var zSubscriptionPricesLinkagesRequest = object({
   data: array(object({
     type: _enum(["subscriptionPrices"]),
+    id: string2()
+  }))
+});
+var zSubscriptionRetentionMessageLinkageRequest = object({
+  data: object({
+    type: _enum(["retentionMessages"]),
+    id: string2()
+  })
+});
+var zSubscriptionRetentionMessageOffersLinkagesRequest = object({
+  data: array(object({
+    type: _enum(["retentionOffers"]),
     id: string2()
   }))
 });
@@ -32721,6 +32837,14 @@ var zAppPreReleaseVersionsLinkagesResponse = object({
 var zAppPromotedPurchasesLinkagesResponse = object({
   data: array(object({
     type: _enum(["promotedPurchases"]),
+    id: string2()
+  })),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
+var zAppRetentionMessagesLinkagesResponse = object({
+  data: array(object({
+    type: _enum(["retentionMessages"]),
     id: string2()
   })),
   links: zPagedDocumentLinks,
@@ -33542,6 +33666,38 @@ var zProfileDevicesLinkagesResponse = object({
   links: zPagedDocumentLinks,
   meta: zPagingInformation.optional()
 });
+var zRetentionMessageVersionLocalizationsLinkagesResponse = object({
+  data: array(object({
+    type: _enum(["retentionMessageLocalizations"]),
+    id: string2()
+  })),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
+var zRetentionMessageSubscriptionsLinkagesResponse = object({
+  data: array(object({
+    type: _enum(["subscriptions"]),
+    id: string2()
+  })),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
+var zRetentionMessageVersionsLinkagesResponse = object({
+  data: array(object({
+    type: _enum(["retentionMessageVersions"]),
+    id: string2()
+  })),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
+var zRetentionOfferPricesLinkagesResponse = object({
+  data: array(object({
+    type: _enum(["retentionOfferPrices"]),
+    id: string2()
+  })),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
 var zReviewSubmissionItemsLinkagesResponse = object({
   data: array(object({
     type: _enum(["reviewSubmissionItems"]),
@@ -33654,6 +33810,14 @@ var zSubscriptionPricePointEqualizationsLinkagesResponse = object({
   links: zPagedDocumentLinks,
   meta: zPagingInformation.optional()
 });
+var zSubscriptionPriceAdditionalPriceTiersLinkagesResponse = object({
+  data: array(object({
+    type: _enum(["subscriptionPriceTiers"]),
+    id: string2()
+  })),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
 var zSubscriptionPromotionalOfferPricesLinkagesResponse = object({
   data: array(object({
     type: _enum(["subscriptionPromotionalOfferPrices"]),
@@ -33729,6 +33893,22 @@ var zSubscriptionPricesLinkagesResponse = object({
 var zSubscriptionPromotionalOffersLinkagesResponse = object({
   data: array(object({
     type: _enum(["subscriptionPromotionalOffers"]),
+    id: string2()
+  })),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
+var zSubscriptionRetentionMessageOffersLinkagesResponse = object({
+  data: array(object({
+    type: _enum(["retentionOffers"]),
+    id: string2()
+  })),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
+var zSubscriptionRetentionOffersLinkagesResponse = object({
+  data: array(object({
+    type: _enum(["retentionOffers"]),
     id: string2()
   })),
   links: zPagedDocumentLinks,
@@ -34653,6 +34833,13 @@ var zProfileBundleIdLinkageResponse = object({
   }),
   links: zDocumentLinks
 });
+var zRetentionMessageVersionPlacementLinkageResponse = object({
+  data: object({
+    type: _enum(["appAssetLibraryPlacements"]),
+    id: string2()
+  }),
+  links: zDocumentLinks
+});
 var zSubscriptionOfferCodeOneTimeUseCodeValuesLinkageResponse = object({
   data: object({
     type: _enum(["subscriptionOfferCodeOneTimeUseCodeValues"]),
@@ -34677,6 +34864,13 @@ var zSubscriptionAppStoreReviewScreenshotLinkageResponse = object({
 var zSubscriptionPromotedPurchaseLinkageResponse = object({
   data: object({
     type: _enum(["promotedPurchases"]),
+    id: string2()
+  }),
+  links: zDocumentLinks
+});
+var zSubscriptionRetentionMessageLinkageResponse = object({
+  data: object({
+    type: _enum(["retentionMessages"]),
     id: string2()
   }),
   links: zDocumentLinks
@@ -35707,6 +35901,43 @@ var zPromotedPurchase = object({
   }).optional(),
   links: zResourceLinks.optional()
 });
+var zRetentionMessageLocalization = object({
+  type: _enum(["retentionMessageLocalizations"]),
+  id: string2(),
+  attributes: object({
+    locale: string2().optional(),
+    header: string2().optional(),
+    body: string2().optional()
+  }).optional(),
+  relationships: object({
+    retentionMessageVersion: object({
+      data: object({
+        type: _enum(["retentionMessageVersions"]),
+        id: string2()
+      }).optional()
+    }).optional()
+  }).optional(),
+  links: zResourceLinks.optional()
+});
+var zRetentionOfferPrice = object({
+  type: _enum(["retentionOfferPrices"]),
+  id: string2(),
+  relationships: object({
+    territory: object({
+      data: object({
+        type: _enum(["territories"]),
+        id: string2()
+      }).optional()
+    }).optional(),
+    subscriptionPricePoint: object({
+      data: object({
+        type: _enum(["subscriptionPricePoints"]),
+        id: string2()
+      }).optional()
+    }).optional()
+  }).optional(),
+  links: zResourceLinks.optional()
+});
 var zReviewSubmissionItem = object({
   type: _enum(["reviewSubmissionItems"]),
   id: string2(),
@@ -35813,6 +36044,12 @@ var zReviewSubmissionItem = object({
     subscriptionGroupVersion: object({
       data: object({
         type: _enum(["subscriptionGroupVersions"]),
+        id: string2()
+      }).optional()
+    }).optional(),
+    retentionMessageVersion: object({
+      data: object({
+        type: _enum(["retentionMessageVersions"]),
         id: string2()
       }).optional()
     }).optional()
@@ -35982,6 +36219,42 @@ var zSubscriptionOfferCodePrice = object({
         id: string2()
       }).optional()
     }).optional(),
+    subscriptionPricePoint: object({
+      data: object({
+        type: _enum(["subscriptionPricePoints"]),
+        id: string2()
+      }).optional()
+    }).optional()
+  }).optional(),
+  links: zResourceLinks.optional()
+});
+var zSubscriptionPriceChangePreview = object({
+  type: _enum(["subscriptionPriceChangePreviews"]),
+  id: string2(),
+  attributes: object({
+    changeResults: array(object({
+      territoryId: string2().optional(),
+      changeType: _enum([
+        "INCREASE_PRESERVABLE",
+        "DECREASE_NOT_PRESERVABLE",
+        "MIXED_NOT_PRESERVABLE",
+        "NO_CHANGE"
+      ]).optional()
+    })).optional()
+  }).optional(),
+  links: zResourceLinks.optional()
+});
+var zSubscriptionPriceChangePreviewResponse = object({
+  data: zSubscriptionPriceChangePreview,
+  links: zDocumentLinks
+});
+var zSubscriptionPriceTier = object({
+  type: _enum(["subscriptionPriceTiers"]),
+  id: string2(),
+  attributes: object({
+    minQuantity: int().optional()
+  }).optional(),
+  relationships: object({
     subscriptionPricePoint: object({
       data: object({
         type: _enum(["subscriptionPricePoints"]),
@@ -38069,6 +38342,83 @@ var zPassTypeId = object({
   }).optional(),
   links: zResourceLinks.optional()
 });
+var zRetentionMessageVersion = object({
+  type: _enum(["retentionMessageVersions"]),
+  id: string2(),
+  attributes: object({
+    state: _enum([
+      "PREPARE_FOR_SUBMISSION",
+      "READY_FOR_REVIEW",
+      "WAITING_FOR_REVIEW",
+      "IN_REVIEW",
+      "DEVELOPER_REJECTED",
+      "REJECTED",
+      "ACCEPTED",
+      "APPROVED"
+    ]).optional()
+  }).optional(),
+  relationships: object({
+    retentionMessage: object({
+      data: object({
+        type: _enum(["retentionMessages"]),
+        id: string2()
+      }).optional()
+    }).optional(),
+    localizations: object({
+      links: zRelationshipLinks.optional(),
+      meta: zPagingInformation.optional(),
+      data: array(object({
+        type: _enum(["retentionMessageLocalizations"]),
+        id: string2()
+      })).optional()
+    }).optional(),
+    placement: object({
+      links: zRelationshipLinks.optional(),
+      data: object({
+        type: _enum(["appAssetLibraryPlacements"]),
+        id: string2()
+      }).optional()
+    }).optional()
+  }).optional(),
+  links: zResourceLinks.optional()
+});
+var zRetentionMessageLocalizationsResponse = object({
+  data: array(zRetentionMessageLocalization),
+  included: array(zRetentionMessageVersion).optional(),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
+var zRetentionMessageLocalizationResponse = object({
+  data: zRetentionMessageLocalization,
+  included: array(zRetentionMessageVersion).optional(),
+  links: zDocumentLinks
+});
+var zRetentionMessage = object({
+  type: _enum(["retentionMessages"]),
+  id: string2(),
+  attributes: object({
+    referenceName: string2().optional()
+  }).optional(),
+  relationships: object({
+    versions: object({
+      links: zRelationshipLinks.optional(),
+      meta: zPagingInformation.optional(),
+      data: array(object({
+        type: _enum(["retentionMessageVersions"]),
+        id: string2()
+      })).optional()
+    }).optional(),
+    subscriptions: object({
+      links: zRelationshipLinks.optional(),
+      meta: zPagingInformation.optional(),
+      data: array(object({
+        type: _enum(["subscriptions"]),
+        id: string2()
+      })).optional()
+    }).optional()
+  }).optional(),
+  links: zResourceLinks.optional()
+});
 var zScmRepository = object({
   type: _enum(["scmRepositories"]),
   id: string2(),
@@ -38261,6 +38611,12 @@ var zSubscriptionPricePoint = object({
   }).optional(),
   links: zResourceLinks.optional()
 });
+var zRetentionOfferPricesResponse = object({
+  data: array(zRetentionOfferPrice),
+  included: array(union([zSubscriptionPricePoint, zTerritory])).optional(),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
 var zSubscriptionOfferCodePricesResponse = object({
   data: array(zSubscriptionOfferCodePrice),
   included: array(union([zSubscriptionPricePoint, zTerritory])).optional(),
@@ -38277,6 +38633,12 @@ var zSubscriptionPricePointResponse = object({
   data: zSubscriptionPricePoint,
   included: array(zTerritory).optional(),
   links: zDocumentLinks
+});
+var zSubscriptionPriceTiersResponse = object({
+  data: array(zSubscriptionPriceTier),
+  included: array(zSubscriptionPricePoint).optional(),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
 });
 var zSubscriptionPromotionalOfferPricesResponse = object({
   data: array(zSubscriptionPromotionalOfferPrice),
@@ -38483,9 +38845,43 @@ var zSubscription = object({
         type: _enum(["subscriptionVersions"]),
         id: string2()
       })).optional()
+    }).optional(),
+    retentionOffers: object({
+      links: zRelationshipLinks.optional(),
+      meta: zPagingInformation.optional(),
+      data: array(object({
+        type: _enum(["retentionOffers"]),
+        id: string2()
+      })).optional()
+    }).optional(),
+    retentionMessage: object({
+      links: zRelationshipLinks.optional(),
+      data: object({
+        type: _enum(["retentionMessages"]),
+        id: string2()
+      }).optional()
+    }).optional(),
+    retentionMessageOffers: object({
+      links: zRelationshipLinks.optional(),
+      meta: zPagingInformation.optional(),
+      data: array(object({
+        type: _enum(["retentionOffers"]),
+        id: string2()
+      })).optional()
     }).optional()
   }).optional(),
   links: zResourceLinks.optional()
+});
+var zRetentionMessagesResponse = object({
+  data: array(zRetentionMessage),
+  included: array(union([zRetentionMessageVersion, zSubscription])).optional(),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
+var zRetentionMessageResponse = object({
+  data: zRetentionMessage,
+  included: array(union([zRetentionMessageVersion, zSubscription])).optional(),
+  links: zDocumentLinks
 });
 var zSubscriptionGroupsResponse = object({
   data: array(zSubscriptionGroup),
@@ -38720,6 +39116,10 @@ var zAppAssetLibraryPlacementCreateRequest = object({
     object({
       attributes: record(string2(), unknown()),
       relationships: record(string2(), unknown())
+    }),
+    object({
+      attributes: record(string2(), unknown()),
+      relationships: record(string2(), unknown())
     })
   ]), object({
     type: _enum(["appAssetLibraryPlacements"]),
@@ -38761,6 +39161,12 @@ var zAppAssetLibraryPlacementCreateRequest = object({
       appStoreVersionExperimentTreatmentLocalization: object({
         data: object({
           type: _enum(["appStoreVersionExperimentTreatmentLocalizations"]),
+          id: string2()
+        }).optional()
+      }).optional(),
+      retentionMessageVersion: object({
+        data: object({
+          type: _enum(["retentionMessageVersions"]),
           id: string2()
         }).optional()
       }).optional()
@@ -42323,6 +42729,7 @@ var zAgeRatingDeclaration = object({
       "INFREQUENT",
       "FREQUENT"
     ]).optional(),
+    datingAndRelationships: boolean2().optional(),
     gambling: boolean2().optional(),
     gamblingSimulated: _enum([
       "NONE",
@@ -42372,6 +42779,7 @@ var zAgeRatingDeclaration = object({
       "INFREQUENT",
       "FREQUENT"
     ]).optional(),
+    sharedLocation: boolean2().optional(),
     socialMedia: boolean2().optional(),
     socialMediaAgeRestricted: boolean2().optional(),
     horrorOrFearThemes: _enum([
@@ -42463,6 +42871,7 @@ var zAgeRatingDeclarationUpdateRequest = object({
         "INFREQUENT",
         "FREQUENT"
       ]).optional(),
+      datingAndRelationships: boolean2().nullish(),
       gambling: boolean2().nullish(),
       gamblingSimulated: _enum([
         "NONE",
@@ -42512,6 +42921,7 @@ var zAgeRatingDeclarationUpdateRequest = object({
         "INFREQUENT",
         "FREQUENT"
       ]).optional(),
+      sharedLocation: boolean2().nullish(),
       socialMedia: boolean2().nullish(),
       socialMediaAgeRestricted: boolean2().nullish(),
       horrorOrFearThemes: _enum([
@@ -43638,6 +44048,53 @@ var zGameCenterMatchmakingRuleSetTestCreateRequest = object({
   }),
   included: array(union([zGameCenterMatchmakingTestPlayerPropertyInlineCreate, zGameCenterMatchmakingTestRequestInlineCreate])).optional()
 });
+var zProposedSubscriptionPriceTier = object({
+  minQuantity: int(),
+  subscriptionPricePointId: string2()
+});
+var zSubscriptionPriceChangePreviewCreateRequest = object({
+  data: object({
+    type: _enum(["subscriptionPriceChangePreviews"]),
+    attributes: object({
+      proposedChanges: array(object({
+        territoryId: string2().optional(),
+        startDate: iso_exports.date().optional(),
+        basePricePointId: string2().optional(),
+        additionalPriceTiers: array(zProposedSubscriptionPriceTier).optional()
+      })).nullish()
+    }).optional(),
+    relationships: object({
+      subscription: object({
+        data: object({
+          type: _enum(["subscriptions"]),
+          id: string2()
+        })
+      })
+    })
+  })
+});
+var zSubscriptionPriceTierEqualizationCreateRequest = object({
+  data: object({
+    type: _enum(["subscriptionPriceTierEqualizations"]),
+    attributes: object({
+      additionalPriceTiers: array(zProposedSubscriptionPriceTier).nullish()
+    }).optional(),
+    relationships: object({
+      subscription: object({
+        data: object({
+          type: _enum(["subscriptions"]),
+          id: string2()
+        })
+      }),
+      basePricePoint: object({
+        data: object({
+          type: _enum(["subscriptionPricePoints"]),
+          id: string2()
+        })
+      })
+    })
+  })
+});
 var zScmProviderType = object({
   kind: _enum([
     "BITBUCKET_CLOUD",
@@ -44083,6 +44540,25 @@ var zBuildUploadsResponse = object({
 var zBuildUploadResponse = object({
   data: zBuildUpload,
   included: array(union([zBuildUploadFile, zBuild])).optional(),
+  links: zDocumentLinks
+});
+var zRetentionMessageVersionsResponse = object({
+  data: array(zRetentionMessageVersion),
+  included: array(union([
+    zAppAssetLibraryPlacement,
+    zRetentionMessageLocalization,
+    zRetentionMessage
+  ])).optional(),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
+var zRetentionMessageVersionResponse = object({
+  data: zRetentionMessageVersion,
+  included: array(union([
+    zAppAssetLibraryPlacement,
+    zRetentionMessageLocalization,
+    zRetentionMessage
+  ])).optional(),
   links: zDocumentLinks
 });
 var zStringToStringMap = record(string2(), string2());
@@ -44939,6 +45415,33 @@ var zSubscriptionCustomerEligibility = _enum([
   "EXISTING",
   "EXPIRED"
 ]);
+var zSubscriptionEqualizedPriceTiersForTerritory = object({
+  territoryId: string2().optional(),
+  basePricePointId: string2().optional(),
+  additionalPriceTiers: array(zProposedSubscriptionPriceTier).optional()
+});
+var zSubscriptionPriceTierEqualization = object({
+  type: _enum(["subscriptionPriceTierEqualizations"]),
+  id: string2(),
+  attributes: object({
+    equalizedPrices: array(zSubscriptionEqualizedPriceTiersForTerritory).optional()
+  }).optional(),
+  relationships: object({
+    priceTierPricePoints: object({
+      meta: zPagingInformation.optional(),
+      data: array(object({
+        type: _enum(["subscriptionPricePoints"]),
+        id: string2()
+      })).optional()
+    }).optional()
+  }).optional(),
+  links: zResourceLinks.optional()
+});
+var zSubscriptionPriceTierEqualizationResponse = object({
+  data: zSubscriptionPriceTierEqualization,
+  included: array(zSubscriptionPricePoint).optional(),
+  links: zDocumentLinks
+});
 var zSubscriptionGracePeriodDuration = _enum([
   "THREE_DAYS",
   "SIXTEEN_DAYS",
@@ -44988,6 +45491,78 @@ var zSubscriptionOfferMode = _enum([
   "FREE_TRIAL"
 ]);
 var zSubscriptionPlanType = _enum(["MONTHLY", "UPFRONT"]);
+var zRetentionOffer = object({
+  type: _enum(["retentionOffers"]),
+  id: string2(),
+  attributes: object({
+    referenceName: string2().optional(),
+    offerId: string2().optional(),
+    duration: zSubscriptionOfferDuration.optional(),
+    offerMode: zSubscriptionOfferMode.optional(),
+    periodCount: int().optional(),
+    customerEligibilityPaidSubscriptionDurationInMonths: int().optional(),
+    customerEligibilityWaitBetweenOffersInMonths: int().optional(),
+    targetSubscriptionPlanType: zSubscriptionPlanType.optional()
+  }).optional(),
+  relationships: object({
+    subscription: object({
+      data: object({
+        type: _enum(["subscriptions"]),
+        id: string2()
+      }).optional()
+    }).optional(),
+    prices: object({
+      links: zRelationshipLinks.optional(),
+      meta: zPagingInformation.optional(),
+      data: array(object({
+        type: _enum(["retentionOfferPrices"]),
+        id: string2()
+      })).optional()
+    }).optional()
+  }).optional(),
+  links: zResourceLinks.optional()
+});
+var zRetentionOffersResponse = object({
+  data: array(zRetentionOffer),
+  included: array(union([zRetentionOfferPrice, zSubscription])).optional(),
+  links: zPagedDocumentLinks,
+  meta: zPagingInformation.optional()
+});
+var zRetentionOfferResponse = object({
+  data: zRetentionOffer,
+  included: array(union([zRetentionOfferPrice, zSubscription])).optional(),
+  links: zDocumentLinks
+});
+var zRetentionOfferCreateRequest = object({
+  data: object({
+    type: _enum(["retentionOffers"]),
+    attributes: object({
+      referenceName: string2(),
+      offerId: string2(),
+      duration: zSubscriptionOfferDuration,
+      offerMode: zSubscriptionOfferMode,
+      periodCount: int(),
+      customerEligibilityPaidSubscriptionDurationInMonths: int(),
+      customerEligibilityWaitBetweenOffersInMonths: int().nullish(),
+      targetSubscriptionPlanType: zSubscriptionPlanType.optional()
+    }),
+    relationships: object({
+      subscription: object({
+        data: object({
+          type: _enum(["subscriptions"]),
+          id: string2()
+        })
+      }),
+      prices: object({
+        data: array(object({
+          type: _enum(["retentionOfferPrices"]),
+          id: string2()
+        }))
+      })
+    })
+  }),
+  included: array(zRetentionOfferPriceInlineCreate).optional()
+});
 var zSubscriptionIntroductoryOffer = object({
   type: _enum(["subscriptionIntroductoryOffers"]),
   id: string2(),
@@ -45303,6 +45878,14 @@ var zSubscriptionPrice = object({
         type: _enum(["subscriptionPricePoints"]),
         id: string2()
       }).optional()
+    }).optional(),
+    additionalPriceTiers: object({
+      links: zRelationshipLinks.optional(),
+      meta: zPagingInformation.optional(),
+      data: array(object({
+        type: _enum(["subscriptionPriceTiers"]),
+        id: string2()
+      })).optional()
     }).optional()
   }).optional(),
   links: zResourceLinks.optional()
@@ -45333,18 +45916,32 @@ var zSubscriptionPriceInlineCreate = object({
         type: _enum(["subscriptionPricePoints"]),
         id: string2()
       }).optional()
+    }).optional(),
+    additionalPriceTiers: object({
+      data: array(object({
+        type: _enum(["subscriptionPriceTiers"]),
+        id: string2()
+      })).optional()
     }).optional()
   }).optional()
 });
 var zSubscriptionPricesResponse = object({
   data: array(zSubscriptionPrice),
-  included: array(union([zSubscriptionPricePoint, zTerritory])).optional(),
+  included: array(union([
+    zSubscriptionPricePoint,
+    zSubscriptionPriceTier,
+    zTerritory
+  ])).optional(),
   links: zPagedDocumentLinks,
   meta: zPagingInformation.optional()
 });
 var zSubscriptionPriceResponse = object({
   data: zSubscriptionPrice,
-  included: array(union([zSubscriptionPricePoint, zTerritory])).optional(),
+  included: array(union([
+    zSubscriptionPricePoint,
+    zSubscriptionPriceTier,
+    zTerritory
+  ])).optional(),
   links: zDocumentLinks
 });
 var zSubscriptionPriceCreateRequest = object({
@@ -45373,9 +45970,16 @@ var zSubscriptionPriceCreateRequest = object({
           type: _enum(["subscriptionPricePoints"]),
           id: string2()
         })
-      })
+      }),
+      additionalPriceTiers: object({
+        data: array(object({
+          type: _enum(["subscriptionPriceTiers"]),
+          id: string2()
+        })).optional()
+      }).optional()
     })
-  })
+  }),
+  included: array(zSubscriptionPriceTierInlineCreate).optional()
 });
 var zSubscriptionPromotionalOffer = object({
   type: _enum(["subscriptionPromotionalOffers"]),
@@ -45513,10 +46117,23 @@ var zSubscriptionUpdateRequest = object({
           type: _enum(["subscriptionPrices"]),
           id: string2()
         })).optional()
+      }).optional(),
+      retentionMessage: object({
+        data: object({
+          type: _enum(["retentionMessages"]),
+          id: string2()
+        }).optional()
+      }).optional(),
+      retentionMessageOffers: object({
+        data: array(object({
+          type: _enum(["retentionOffers"]),
+          id: string2()
+        })).optional()
       }).optional()
     }).optional()
   }),
   included: array(union([
+    zSubscriptionPriceTierInlineCreate,
     zSubscriptionPromotionalOfferInlineCreate,
     zSubscriptionPriceInlineCreate,
     zSubscriptionIntroductoryOfferInlineCreate
@@ -45614,7 +46231,8 @@ var zApp = object({
     subscriptionStatusUrlForSandbox: url().optional(),
     subscriptionStatusUrlVersionForSandbox: zSubscriptionStatusUrlVersion.optional(),
     contentRightsDeclaration: _enum(["DOES_NOT_USE_THIRD_PARTY_CONTENT", "USES_THIRD_PARTY_CONTENT"]).optional(),
-    streamlinedPurchasingEnabled: boolean2().optional()
+    streamlinedPurchasingEnabled: boolean2().optional(),
+    groupPurchaseInvitationMode: _enum(["APPLE_HOSTED", "DEVELOPER_HOSTED"]).optional()
   }).optional(),
   relationships: object({
     accessibilityDeclarations: object({
@@ -45746,6 +46364,14 @@ var zApp = object({
       meta: zPagingInformation.optional(),
       data: array(object({
         type: _enum(["subscriptionGroups"]),
+        id: string2()
+      })).optional()
+    }).optional(),
+    retentionMessages: object({
+      links: zRelationshipLinks.optional(),
+      meta: zPagingInformation.optional(),
+      data: array(object({
+        type: _enum(["retentionMessages"]),
         id: string2()
       })).optional()
     }).optional(),
@@ -45986,6 +46612,7 @@ var zAppsResponse = object({
     zInAppPurchase,
     zPrereleaseVersion,
     zPromotedPurchase,
+    zRetentionMessage,
     zReviewSubmission,
     zSubscriptionGracePeriod,
     zSubscriptionGroup
@@ -46017,6 +46644,7 @@ var zAppResponse = object({
     zInAppPurchase,
     zPrereleaseVersion,
     zPromotedPurchase,
+    zRetentionMessage,
     zReviewSubmission,
     zSubscriptionGracePeriod,
     zSubscriptionGroup
@@ -46036,7 +46664,8 @@ var zAppUpdateRequest = object({
       subscriptionStatusUrlForSandbox: url().nullish(),
       subscriptionStatusUrlVersionForSandbox: zSubscriptionStatusUrlVersion.optional(),
       contentRightsDeclaration: _enum(["DOES_NOT_USE_THIRD_PARTY_CONTENT", "USES_THIRD_PARTY_CONTENT"]).optional(),
-      streamlinedPurchasingEnabled: boolean2().nullish()
+      streamlinedPurchasingEnabled: boolean2().nullish(),
+      groupPurchaseInvitationMode: _enum(["APPLE_HOSTED", "DEVELOPER_HOSTED"]).optional()
     }).optional()
   })
 });
@@ -46799,7 +47428,8 @@ var zAppAssetLibraryPlacementsResponse = object({
     zAppCustomProductPageLocalization,
     zAppEventLocalization,
     zAppStoreVersionExperimentTreatmentLocalization,
-    zAppStoreVersionLocalization
+    zAppStoreVersionLocalization,
+    zRetentionMessageVersion
   ])).optional(),
   links: zPagedDocumentLinks,
   meta: zPagingInformation.optional()
@@ -46812,7 +47442,8 @@ var zAppAssetLibraryPlacementResponse = object({
     zAppCustomProductPageLocalization,
     zAppEventLocalization,
     zAppStoreVersionExperimentTreatmentLocalization,
-    zAppStoreVersionLocalization
+    zAppStoreVersionLocalization,
+    zRetentionMessageVersion
   ])).optional(),
   links: zDocumentLinks
 });
@@ -47647,6 +48278,7 @@ var zReviewSubmissionItemsResponse = object({
     zGameCenterLeaderboardSetVersionV2,
     zGameCenterLeaderboardVersionV2,
     zInAppPurchaseVersion,
+    zRetentionMessageVersion,
     zSubscriptionGroupVersion,
     zSubscriptionVersion
   ])).optional(),
@@ -47669,6 +48301,7 @@ var zReviewSubmissionItemResponse = object({
     zGameCenterLeaderboardSetVersionV2,
     zGameCenterLeaderboardVersionV2,
     zInAppPurchaseVersion,
+    zRetentionMessageVersion,
     zSubscriptionGroupVersion,
     zSubscriptionVersion
   ])).optional(),
@@ -47848,6 +48481,8 @@ var zSubscriptionsResponse = object({
   data: array(zSubscription),
   included: array(union([
     zPromotedPurchase,
+    zRetentionMessage,
+    zRetentionOffer,
     zSubscriptionAppStoreReviewScreenshot,
     zSubscriptionAvailability,
     zSubscriptionGroup,
@@ -47856,6 +48491,7 @@ var zSubscriptionsResponse = object({
     zSubscriptionLocalization,
     zSubscriptionOfferCode,
     zSubscriptionPlanAvailability,
+    zSubscriptionPriceTier,
     zSubscriptionPrice,
     zSubscriptionPromotionalOffer,
     zSubscriptionVersion,
@@ -47868,6 +48504,8 @@ var zSubscriptionResponse = object({
   data: zSubscription,
   included: array(union([
     zPromotedPurchase,
+    zRetentionMessage,
+    zRetentionOffer,
     zSubscriptionAppStoreReviewScreenshot,
     zSubscriptionAvailability,
     zSubscriptionGroup,
@@ -47876,6 +48514,7 @@ var zSubscriptionResponse = object({
     zSubscriptionLocalization,
     zSubscriptionOfferCode,
     zSubscriptionPlanAvailability,
+    zSubscriptionPriceTier,
     zSubscriptionPrice,
     zSubscriptionPromotionalOffer,
     zSubscriptionVersion,
@@ -48508,7 +49147,8 @@ var zAppAssetLibraryImagesGetInstanceQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   include: array(_enum(["placements"])).optional(),
   "limit[placements]": int().lte(50).optional()
@@ -48530,7 +49170,8 @@ var zAppAssetLibraryPlacementOrderingRequestsCreateInstanceQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   include: array(_enum(["orderedPlacements"])).optional(),
   "limit[orderedPlacements]": int().lte(50).optional(),
@@ -48557,7 +49198,8 @@ var zAppAssetLibraryPlacementsGetInstanceQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   "fields[appAssetLibraryImages]": array(_enum([
     "category",
@@ -48629,13 +49271,20 @@ var zAppAssetLibraryPlacementsGetInstanceQuery = object({
     "appPreviewSets",
     "placements"
   ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
   include: array(_enum([
     "image",
     "video",
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional()
 });
 var zAppAssetLibraryRefDataGetCollectionQuery = object({
@@ -48702,7 +49351,8 @@ var zAppAssetLibraryVideosGetInstanceQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   include: array(_enum(["placements"])).optional(),
   "limit[placements]": int().lte(50).optional()
@@ -48986,6 +49636,7 @@ var zAppClipsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -49007,6 +49658,7 @@ var zAppClipsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -49093,7 +49745,8 @@ var zAppCustomProductPageLocalizationsGetInstanceQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   include: array(_enum([
     "appCustomProductPageVersion",
@@ -49171,6 +49824,7 @@ var zAppCustomProductPagesGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -49192,6 +49846,7 @@ var zAppCustomProductPagesGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -49288,6 +49943,7 @@ var zAppEncryptionDeclarationsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -49309,6 +49965,7 @@ var zAppEncryptionDeclarationsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -49415,6 +50072,7 @@ var zAppEncryptionDeclarationsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -49436,6 +50094,7 @@ var zAppEncryptionDeclarationsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -49572,7 +50231,8 @@ var zAppEventLocalizationsGetInstanceQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   include: array(_enum([
     "appEvent",
@@ -49772,6 +50432,7 @@ var zAppInfosGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -49793,6 +50454,7 @@ var zAppInfosGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -49822,6 +50484,7 @@ var zAppInfosGetInstanceQuery = object({
     "advertising",
     "alcoholTobaccoOrDrugUseOrReferences",
     "contests",
+    "datingAndRelationships",
     "gambling",
     "gamblingSimulated",
     "gunsOrOtherWeapons",
@@ -49835,6 +50498,7 @@ var zAppInfosGetInstanceQuery = object({
     "ageAssurance",
     "sexualContentGraphicAndNudity",
     "sexualContentOrNudity",
+    "sharedLocation",
     "socialMedia",
     "socialMediaAgeRestricted",
     "horrorOrFearThemes",
@@ -50005,6 +50669,7 @@ var zAppPricePointsV3GetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -50026,6 +50691,7 @@ var zAppPricePointsV3GetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -50077,6 +50743,7 @@ var zAppPriceSchedulesGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -50098,6 +50765,7 @@ var zAppPriceSchedulesGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -50375,7 +51043,8 @@ var zAppStoreVersionExperimentTreatmentLocalizationsGetInstanceQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   include: array(_enum([
     "appStoreVersionExperimentTreatment",
@@ -50469,6 +51138,7 @@ var zAppStoreVersionExperimentsV2GetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -50490,6 +51160,7 @@ var zAppStoreVersionExperimentsV2GetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -50696,7 +51367,8 @@ var zAppStoreVersionLocalizationsGetInstanceQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   include: array(_enum([
     "appStoreVersion",
@@ -50771,6 +51443,7 @@ var zAppStoreVersionsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -50792,6 +51465,7 @@ var zAppStoreVersionsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -51025,6 +51699,7 @@ var zAppsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -51046,6 +51721,7 @@ var zAppsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -51264,6 +51940,11 @@ var zAppsGetCollectionQuery = object({
     "subscriptions",
     "subscriptionGroupLocalizations",
     "versions"
+  ])).optional(),
+  "fields[retentionMessages]": array(_enum([
+    "referenceName",
+    "versions",
+    "subscriptions"
   ])).optional(),
   "fields[gameCenterEnabledVersions]": array(_enum([
     "platform",
@@ -51372,6 +52053,7 @@ var zAppsGetCollectionQuery = object({
     "endUserLicenseAgreement",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "appCustomProductPages",
     "inAppPurchasesV2",
@@ -51399,6 +52081,7 @@ var zAppsGetCollectionQuery = object({
   "limit[inAppPurchasesV2]": int().lte(50).optional(),
   "limit[preReleaseVersions]": int().lte(50).optional(),
   "limit[promotedPurchases]": int().lte(50).optional(),
+  "limit[retentionMessages]": int().lte(50).optional(),
   "limit[reviewSubmissions]": int().lte(50).optional(),
   "limit[subscriptionGroups]": int().lte(50).optional()
 });
@@ -51419,6 +52102,7 @@ var zAppsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -51440,6 +52124,7 @@ var zAppsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -51659,6 +52344,11 @@ var zAppsGetInstanceQuery = object({
     "subscriptionGroupLocalizations",
     "versions"
   ])).optional(),
+  "fields[retentionMessages]": array(_enum([
+    "referenceName",
+    "versions",
+    "subscriptions"
+  ])).optional(),
   "fields[gameCenterEnabledVersions]": array(_enum([
     "platform",
     "versionString",
@@ -51765,6 +52455,7 @@ var zAppsGetInstanceQuery = object({
     "endUserLicenseAgreement",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "appCustomProductPages",
     "inAppPurchasesV2",
@@ -51792,6 +52483,7 @@ var zAppsGetInstanceQuery = object({
   "limit[inAppPurchasesV2]": int().lte(50).optional(),
   "limit[preReleaseVersions]": int().lte(50).optional(),
   "limit[promotedPurchases]": int().lte(50).optional(),
+  "limit[retentionMessages]": int().lte(50).optional(),
   "limit[reviewSubmissions]": int().lte(50).optional(),
   "limit[subscriptionGroups]": int().lte(50).optional()
 });
@@ -51962,6 +52654,7 @@ var zBackgroundAssetsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -51983,6 +52676,7 @@ var zBackgroundAssetsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -52081,6 +52775,7 @@ var zBetaAppLocalizationsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -52102,6 +52797,7 @@ var zBetaAppLocalizationsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -52160,6 +52856,7 @@ var zBetaAppLocalizationsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -52181,6 +52878,7 @@ var zBetaAppLocalizationsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -52237,6 +52935,7 @@ var zBetaAppReviewDetailsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -52258,6 +52957,7 @@ var zBetaAppReviewDetailsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -52314,6 +53014,7 @@ var zBetaAppReviewDetailsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -52335,6 +53036,7 @@ var zBetaAppReviewDetailsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -52738,6 +53440,7 @@ var zBetaGroupsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -52759,6 +53462,7 @@ var zBetaGroupsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -52874,6 +53578,7 @@ var zBetaGroupsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -52895,6 +53600,7 @@ var zBetaGroupsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -52988,6 +53694,7 @@ var zBetaLicenseAgreementsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -53009,6 +53716,7 @@ var zBetaLicenseAgreementsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -53055,6 +53763,7 @@ var zBetaLicenseAgreementsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -53076,6 +53785,7 @@ var zBetaLicenseAgreementsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -53162,6 +53872,7 @@ var zBetaTestersGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -53183,6 +53894,7 @@ var zBetaTestersGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -53300,6 +54012,7 @@ var zBetaTestersGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -53321,6 +54034,7 @@ var zBetaTestersGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -53713,6 +54427,7 @@ var zBuildsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -53734,6 +54449,7 @@ var zBuildsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -53967,6 +54683,7 @@ var zBuildsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -53988,6 +54705,7 @@ var zBuildsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -54178,6 +54896,7 @@ var zBundleIdsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -54199,6 +54918,7 @@ var zBundleIdsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -54277,6 +54997,7 @@ var zBundleIdsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -54298,6 +55019,7 @@ var zBundleIdsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -54657,6 +55379,7 @@ var zCiProductsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -54678,6 +55401,7 @@ var zCiProductsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -54763,6 +55487,7 @@ var zCiProductsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -54784,6 +55509,7 @@ var zCiProductsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -55081,6 +55807,7 @@ var zEndUserLicenseAgreementsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -55102,6 +55829,7 @@ var zEndUserLicenseAgreementsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -56139,6 +56867,7 @@ var zGameCenterDetailsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -56160,6 +56889,7 @@ var zGameCenterDetailsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -58203,6 +58933,7 @@ var zInAppPurchasesGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -58224,6 +58955,7 @@ var zInAppPurchasesGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -58511,6 +59243,7 @@ var zNominationsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -58532,6 +59265,7 @@ var zNominationsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -58636,6 +59370,7 @@ var zNominationsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -58657,6 +59392,7 @@ var zNominationsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -58847,6 +59583,7 @@ var zPreReleaseVersionsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -58868,6 +59605,7 @@ var zPreReleaseVersionsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -58948,6 +59686,7 @@ var zPreReleaseVersionsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -58969,6 +59708,7 @@ var zPreReleaseVersionsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -59193,11 +59933,189 @@ var zPromotedPurchasesGetInstanceQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   include: array(_enum(["inAppPurchaseV2", "subscription"])).optional()
 });
 var zPromotedPurchasesUpdateInstancePath = object({
+  id: string2()
+});
+var zRetentionMessageLocalizationsDeleteInstancePath = object({
+  id: string2()
+});
+var zRetentionMessageLocalizationsDeleteInstanceResponse = _void2();
+var zRetentionMessageLocalizationsGetInstancePath = object({
+  id: string2()
+});
+var zRetentionMessageLocalizationsGetInstanceQuery = object({
+  "fields[retentionMessageLocalizations]": array(_enum([
+    "locale",
+    "header",
+    "body",
+    "retentionMessageVersion"
+  ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
+  include: array(_enum(["retentionMessageVersion"])).optional()
+});
+var zRetentionMessageLocalizationsUpdateInstancePath = object({
+  id: string2()
+});
+var zRetentionMessageVersionsGetInstancePath = object({
+  id: string2()
+});
+var zRetentionMessageVersionsGetInstanceQuery = object({
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
+  "fields[retentionMessages]": array(_enum([
+    "referenceName",
+    "versions",
+    "subscriptions"
+  ])).optional(),
+  "fields[retentionMessageLocalizations]": array(_enum([
+    "locale",
+    "header",
+    "body",
+    "retentionMessageVersion"
+  ])).optional(),
+  "fields[appAssetLibraryPlacements]": array(_enum([
+    "mediaType",
+    "placementType",
+    "placementGroup",
+    "createdDate",
+    "lastModifiedDate",
+    "state",
+    "stateDetails",
+    "image",
+    "video",
+    "appEventLocalization",
+    "appStoreVersionLocalization",
+    "appCustomProductPageLocalization",
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
+  ])).optional(),
+  include: array(_enum([
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
+  "limit[localizations]": int().lte(50).optional()
+});
+var zRetentionMessagesDeleteInstancePath = object({
+  id: string2()
+});
+var zRetentionMessagesDeleteInstanceResponse = _void2();
+var zRetentionMessagesGetInstancePath = object({
+  id: string2()
+});
+var zRetentionMessagesGetInstanceQuery = object({
+  "fields[retentionMessages]": array(_enum([
+    "referenceName",
+    "versions",
+    "subscriptions"
+  ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
+  "fields[subscriptions]": array(_enum([
+    "name",
+    "productId",
+    "familySharable",
+    "state",
+    "subscriptionPeriod",
+    "reviewNote",
+    "groupLevel",
+    "multiSeatStatus",
+    "marketSettings",
+    "subscriptionLocalizations",
+    "appStoreReviewScreenshot",
+    "group",
+    "introductoryOffers",
+    "promotionalOffers",
+    "offerCodes",
+    "prices",
+    "pricePoints",
+    "promotedPurchase",
+    "subscriptionAvailability",
+    "winBackOffers",
+    "images",
+    "planAvailabilities",
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
+  ])).optional(),
+  include: array(_enum(["versions", "subscriptions"])).optional(),
+  "limit[subscriptions]": int().lte(50).optional(),
+  "limit[versions]": int().lte(50).optional()
+});
+var zRetentionOffersDeleteInstancePath = object({
+  id: string2()
+});
+var zRetentionOffersDeleteInstanceResponse = _void2();
+var zRetentionOffersGetInstancePath = object({
+  id: string2()
+});
+var zRetentionOffersGetInstanceQuery = object({
+  "fields[retentionOffers]": array(_enum([
+    "referenceName",
+    "offerId",
+    "duration",
+    "offerMode",
+    "periodCount",
+    "customerEligibilityPaidSubscriptionDurationInMonths",
+    "customerEligibilityWaitBetweenOffersInMonths",
+    "targetSubscriptionPlanType",
+    "subscription",
+    "prices"
+  ])).optional(),
+  "fields[subscriptions]": array(_enum([
+    "name",
+    "productId",
+    "familySharable",
+    "state",
+    "subscriptionPeriod",
+    "reviewNote",
+    "groupLevel",
+    "multiSeatStatus",
+    "marketSettings",
+    "subscriptionLocalizations",
+    "appStoreReviewScreenshot",
+    "group",
+    "introductoryOffers",
+    "promotionalOffers",
+    "offerCodes",
+    "prices",
+    "pricePoints",
+    "promotedPurchase",
+    "subscriptionAvailability",
+    "winBackOffers",
+    "images",
+    "planAvailabilities",
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
+  ])).optional(),
+  "fields[retentionOfferPrices]": array(_enum(["territory", "subscriptionPricePoint"])).optional(),
+  include: array(_enum(["subscription", "prices"])).optional(),
+  "limit[prices]": int().lte(50).optional()
+});
+var zRetentionOffersUpdateInstancePath = object({
   id: string2()
 });
 var zReviewSubmissionItemsDeleteInstancePath = object({
@@ -59247,6 +60165,7 @@ var zReviewSubmissionsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -59268,6 +60187,7 @@ var zReviewSubmissionsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -59310,7 +60230,8 @@ var zReviewSubmissionsGetCollectionQuery = object({
     "gameCenterLeaderboardVersion",
     "inAppPurchaseVersion",
     "subscriptionVersion",
-    "subscriptionGroupVersion"
+    "subscriptionGroupVersion",
+    "retentionMessageVersion"
   ])).optional(),
   "fields[appStoreVersions]": array(_enum([
     "platform",
@@ -59382,6 +60303,7 @@ var zReviewSubmissionsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -59403,6 +60325,7 @@ var zReviewSubmissionsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -59445,7 +60368,8 @@ var zReviewSubmissionsGetInstanceQuery = object({
     "gameCenterLeaderboardVersion",
     "inAppPurchaseVersion",
     "subscriptionVersion",
-    "subscriptionGroupVersion"
+    "subscriptionGroupVersion",
+    "retentionMessageVersion"
   ])).optional(),
   "fields[appStoreVersions]": array(_enum([
     "platform",
@@ -59756,7 +60680,10 @@ var zSubscriptionAppStoreReviewScreenshotsGetInstanceQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   include: array(_enum(["subscription"])).optional()
 });
@@ -59899,7 +60826,10 @@ var zSubscriptionGroupsGetInstanceQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "fields[subscriptionGroupLocalizations]": array(_enum([
     "name",
@@ -59967,7 +60897,10 @@ var zSubscriptionImagesGetInstanceQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   include: array(_enum(["subscription"])).optional()
 });
@@ -60066,7 +60999,10 @@ var zSubscriptionLocalizationsGetInstanceQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   include: array(_enum(["subscription"])).optional()
 });
@@ -60189,7 +61125,10 @@ var zSubscriptionOfferCodesGetInstanceQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "fields[subscriptionOfferCodeOneTimeUseCodes]": array(_enum([
     "numberOfCodes",
@@ -60253,6 +61192,34 @@ var zSubscriptionPricePointsGetInstanceQuery = object({
   "fields[territories]": array(_enum(["currency"])).optional(),
   include: array(_enum(["territory"])).optional()
 });
+var zSubscriptionPriceTierEqualizationsCreateInstanceQuery = object({
+  "fields[subscriptionPricePoints]": array(_enum([
+    "customerPrice",
+    "proceeds",
+    "proceedsYear2",
+    "territory",
+    "equalizations",
+    "adjustedEqualizations"
+  ])).optional(),
+  include: array(_enum(["priceTierPricePoints"])).optional(),
+  "limit[priceTierPricePoints]": int().lte(50).optional(),
+  "fields[subscriptionPriceTierEqualizations]": array(_enum(["equalizedPrices", "priceTierPricePoints"])).optional()
+});
+var zSubscriptionPriceTiersGetCollectionQuery = object({
+  "filter[subscription]": array(string2()),
+  "filter[territory]": array(string2()).optional(),
+  "fields[subscriptionPriceTiers]": array(_enum(["minQuantity", "subscriptionPricePoint"])).optional(),
+  "fields[subscriptionPricePoints]": array(_enum([
+    "customerPrice",
+    "proceeds",
+    "proceedsYear2",
+    "territory",
+    "equalizations",
+    "adjustedEqualizations"
+  ])).optional(),
+  limit: int().lte(200).optional(),
+  include: array(_enum(["subscriptionPricePoint"])).optional()
+});
 var zSubscriptionPricesDeleteInstancePath = object({
   id: string2()
 });
@@ -60298,7 +61265,10 @@ var zSubscriptionPromotionalOffersGetInstanceQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "fields[subscriptionPromotionalOfferPrices]": array(_enum(["territory", "subscriptionPricePoint"])).optional(),
   include: array(_enum(["subscription", "prices"])).optional(),
@@ -60342,7 +61312,10 @@ var zSubscriptionVersionsGetInstanceQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "fields[subscriptionImages]": array(_enum([
     "fileSize",
@@ -60398,7 +61371,10 @@ var zSubscriptionsGetInstanceQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "fields[subscriptionLocalizations]": array(_enum([
     "name",
@@ -60468,7 +61444,8 @@ var zSubscriptionsGetInstanceQuery = object({
     "preserved",
     "planType",
     "territory",
-    "subscriptionPricePoint"
+    "subscriptionPricePoint",
+    "additionalPriceTiers"
   ])).optional(),
   "fields[promotedPurchases]": array(_enum([
     "visibleForAllUsers",
@@ -60517,6 +61494,23 @@ var zSubscriptionsGetInstanceQuery = object({
     "images",
     "localizations"
   ])).optional(),
+  "fields[retentionOffers]": array(_enum([
+    "referenceName",
+    "offerId",
+    "duration",
+    "offerMode",
+    "periodCount",
+    "customerEligibilityPaidSubscriptionDurationInMonths",
+    "customerEligibilityWaitBetweenOffersInMonths",
+    "targetSubscriptionPlanType",
+    "subscription",
+    "prices"
+  ])).optional(),
+  "fields[retentionMessages]": array(_enum([
+    "referenceName",
+    "versions",
+    "subscriptions"
+  ])).optional(),
   include: array(_enum([
     "subscriptionLocalizations",
     "appStoreReviewScreenshot",
@@ -60530,7 +61524,10 @@ var zSubscriptionsGetInstanceQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "limit[images]": int().lte(50).optional(),
   "limit[introductoryOffers]": int().lte(50).optional(),
@@ -60538,6 +61535,8 @@ var zSubscriptionsGetInstanceQuery = object({
   "limit[planAvailabilities]": int().lte(50).optional(),
   "limit[prices]": int().lte(50).optional(),
   "limit[promotionalOffers]": int().lte(50).optional(),
+  "limit[retentionMessageOffers]": int().lte(50).optional(),
+  "limit[retentionOffers]": int().lte(50).optional(),
   "limit[subscriptionLocalizations]": int().lte(50).optional(),
   "limit[versions]": int().lte(50).optional(),
   "limit[winBackOffers]": int().lte(50).optional()
@@ -60599,6 +61598,7 @@ var zUserInvitationsGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -60620,6 +61620,7 @@ var zUserInvitationsGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -60680,6 +61681,7 @@ var zUserInvitationsGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -60701,6 +61703,7 @@ var zUserInvitationsGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -60775,6 +61778,7 @@ var zUsersGetCollectionQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -60796,6 +61800,7 @@ var zUsersGetCollectionQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -60855,6 +61860,7 @@ var zUsersGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -60876,6 +61882,7 @@ var zUsersGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -60936,6 +61943,7 @@ var zWebhooksGetInstanceQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -60957,6 +61965,7 @@ var zWebhooksGetInstanceQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -61225,7 +62234,8 @@ var zAppAssetLibrariesImagesGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum(["placements"])).optional(),
@@ -61296,7 +62306,8 @@ var zAppAssetLibrariesVideosGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum(["placements"])).optional(),
@@ -61361,7 +62372,8 @@ var zAppAssetLibraryImagesPlacementsGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   "fields[appAssetLibraryImages]": array(_enum([
     "category",
@@ -61433,6 +62445,12 @@ var zAppAssetLibraryImagesPlacementsGetToManyRelatedQuery = object({
     "appPreviewSets",
     "placements"
   ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
     "image",
@@ -61440,7 +62458,8 @@ var zAppAssetLibraryImagesPlacementsGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional()
 });
 var zAppAssetLibraryVideosPlacementsGetToManyRelationshipPath = object({
@@ -61502,7 +62521,8 @@ var zAppAssetLibraryVideosPlacementsGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   "fields[appAssetLibraryImages]": array(_enum([
     "category",
@@ -61574,6 +62594,12 @@ var zAppAssetLibraryVideosPlacementsGetToManyRelatedQuery = object({
     "appPreviewSets",
     "placements"
   ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
     "image",
@@ -61581,7 +62607,8 @@ var zAppAssetLibraryVideosPlacementsGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional()
 });
 var zAppAvailabilitiesV2TerritoryAvailabilitiesGetToManyRelationshipPath = object({
@@ -61763,6 +62790,7 @@ var zAppClipDefaultExperiencesReleaseWithAppStoreVersionGetToOneRelatedQuery = o
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -61784,6 +62812,7 @@ var zAppClipDefaultExperiencesReleaseWithAppStoreVersionGetToOneRelatedQuery = o
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -62308,7 +63337,8 @@ var zAppCustomProductPageLocalizationsPlacementsGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   "fields[appAssetLibraryImages]": array(_enum([
     "category",
@@ -62380,6 +63410,12 @@ var zAppCustomProductPageLocalizationsPlacementsGetToManyRelatedQuery = object({
     "appPreviewSets",
     "placements"
   ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
     "image",
@@ -62387,7 +63423,8 @@ var zAppCustomProductPageLocalizationsPlacementsGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional()
 });
 var zAppCustomProductPageLocalizationsSearchKeywordsDeleteToManyRelationshipPath = object({
@@ -62468,7 +63505,8 @@ var zAppCustomProductPageVersionsAppCustomProductPageLocalizationsGetToManyRelat
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
@@ -62550,6 +63588,7 @@ var zAppEncryptionDeclarationsAppGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -62571,6 +63610,7 @@ var zAppEncryptionDeclarationsAppGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -62746,7 +63786,8 @@ var zAppEventLocalizationsPlacementsGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   "fields[appAssetLibraryImages]": array(_enum([
     "category",
@@ -62818,6 +63859,12 @@ var zAppEventLocalizationsPlacementsGetToManyRelatedQuery = object({
     "appPreviewSets",
     "placements"
   ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
     "image",
@@ -62825,7 +63872,8 @@ var zAppEventLocalizationsPlacementsGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional()
 });
 var zAppEventsLocalizationsGetToManyRelationshipPath = object({
@@ -62897,7 +63945,8 @@ var zAppEventsLocalizationsGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
@@ -62921,6 +63970,7 @@ var zAppInfosAgeRatingDeclarationGetToOneRelatedQuery = object({
     "advertising",
     "alcoholTobaccoOrDrugUseOrReferences",
     "contests",
+    "datingAndRelationships",
     "gambling",
     "gamblingSimulated",
     "gunsOrOtherWeapons",
@@ -62934,6 +63984,7 @@ var zAppInfosAgeRatingDeclarationGetToOneRelatedQuery = object({
     "ageAssurance",
     "sexualContentGraphicAndNudity",
     "sexualContentOrNudity",
+    "sharedLocation",
     "socialMedia",
     "socialMediaAgeRestricted",
     "horrorOrFearThemes",
@@ -63167,6 +64218,7 @@ var zAppPricePointsV3EqualizationsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -63188,6 +64240,7 @@ var zAppPricePointsV3EqualizationsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -63609,7 +64662,8 @@ var zAppStoreVersionExperimentTreatmentLocalizationsPlacementsGetToManyRelatedQu
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   "fields[appAssetLibraryImages]": array(_enum([
     "category",
@@ -63681,6 +64735,12 @@ var zAppStoreVersionExperimentTreatmentLocalizationsPlacementsGetToManyRelatedQu
     "appPreviewSets",
     "placements"
   ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
     "image",
@@ -63688,7 +64748,8 @@ var zAppStoreVersionExperimentTreatmentLocalizationsPlacementsGetToManyRelatedQu
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional()
 });
 var zAppStoreVersionExperimentTreatmentsAppStoreVersionExperimentTreatmentLocalizationsGetToManyRelationshipPath = object({
@@ -63745,7 +64806,8 @@ var zAppStoreVersionExperimentTreatmentsAppStoreVersionExperimentTreatmentLocali
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
@@ -64107,7 +65169,8 @@ var zAppStoreVersionLocalizationsPlacementsGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   "fields[appAssetLibraryImages]": array(_enum([
     "category",
@@ -64179,6 +65242,12 @@ var zAppStoreVersionLocalizationsPlacementsGetToManyRelatedQuery = object({
     "appPreviewSets",
     "placements"
   ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
     "image",
@@ -64186,7 +65255,8 @@ var zAppStoreVersionLocalizationsPlacementsGetToManyRelatedQuery = object({
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional()
 });
 var zAppStoreVersionLocalizationsSearchKeywordsDeleteToManyRelationshipPath = object({
@@ -64471,6 +65541,7 @@ var zAppStoreVersionsAppStoreVersionExperimentsV2GetToManyRelatedQuery = object(
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -64492,6 +65563,7 @@ var zAppStoreVersionsAppStoreVersionExperimentsV2GetToManyRelatedQuery = object(
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -64641,7 +65713,8 @@ var zAppStoreVersionsAppStoreVersionLocalizationsGetToManyRelatedQuery = object(
     "appEventLocalization",
     "appStoreVersionLocalization",
     "appCustomProductPageLocalization",
-    "appStoreVersionExperimentTreatmentLocalization"
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
   ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
@@ -65251,6 +66324,7 @@ var zAppsAppClipsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -65272,6 +66346,7 @@ var zAppsAppClipsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -65339,6 +66414,7 @@ var zAppsAppCustomProductPagesGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -65360,6 +66436,7 @@ var zAppsAppCustomProductPagesGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -65445,6 +66522,7 @@ var zAppsAppEncryptionDeclarationsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -65466,6 +66544,7 @@ var zAppsAppEncryptionDeclarationsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -65629,6 +66708,7 @@ var zAppsAppInfosGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -65650,6 +66730,7 @@ var zAppsAppInfosGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -65679,6 +66760,7 @@ var zAppsAppInfosGetToManyRelatedQuery = object({
     "advertising",
     "alcoholTobaccoOrDrugUseOrReferences",
     "contests",
+    "datingAndRelationships",
     "gambling",
     "gamblingSimulated",
     "gunsOrOtherWeapons",
@@ -65692,6 +66774,7 @@ var zAppsAppInfosGetToManyRelatedQuery = object({
     "ageAssurance",
     "sexualContentGraphicAndNudity",
     "sexualContentOrNudity",
+    "sharedLocation",
     "socialMedia",
     "socialMediaAgeRestricted",
     "horrorOrFearThemes",
@@ -65766,6 +66849,7 @@ var zAppsAppPricePointsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -65787,6 +66871,7 @@ var zAppsAppPricePointsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -65842,6 +66927,7 @@ var zAppsAppPriceScheduleGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -65863,6 +66949,7 @@ var zAppsAppPriceScheduleGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -65952,6 +67039,7 @@ var zAppsAppStoreVersionExperimentsV2GetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -65973,6 +67061,7 @@ var zAppsAppStoreVersionExperimentsV2GetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -66139,6 +67228,7 @@ var zAppsAppStoreVersionsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -66160,6 +67250,7 @@ var zAppsAppStoreVersionsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -66380,6 +67471,7 @@ var zAppsBackgroundAssetsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -66401,6 +67493,7 @@ var zAppsBackgroundAssetsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -66881,6 +67974,7 @@ var zAppsCiProductGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -66902,6 +67996,7 @@ var zAppsCiProductGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -67309,6 +68404,7 @@ var zAppsGameCenterDetailGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -67330,6 +68426,7 @@ var zAppsGameCenterDetailGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -67574,6 +68671,7 @@ var zAppsGameCenterEnabledVersionsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -67595,6 +68693,7 @@ var zAppsGameCenterEnabledVersionsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -67670,6 +68769,7 @@ var zAppsInAppPurchasesGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -67691,6 +68791,7 @@ var zAppsInAppPurchasesGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -67972,10 +69073,67 @@ var zAppsPromotedPurchasesGetToManyRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum(["inAppPurchaseV2", "subscription"])).optional()
+});
+var zAppsRetentionMessagesGetToManyRelationshipPath = object({
+  id: string2()
+});
+var zAppsRetentionMessagesGetToManyRelationshipQuery = object({
+  limit: int().lte(200).optional()
+});
+var zAppsRetentionMessagesGetToManyRelatedPath = object({
+  id: string2()
+});
+var zAppsRetentionMessagesGetToManyRelatedQuery = object({
+  "fields[retentionMessages]": array(_enum([
+    "referenceName",
+    "versions",
+    "subscriptions"
+  ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
+  "fields[subscriptions]": array(_enum([
+    "name",
+    "productId",
+    "familySharable",
+    "state",
+    "subscriptionPeriod",
+    "reviewNote",
+    "groupLevel",
+    "multiSeatStatus",
+    "marketSettings",
+    "subscriptionLocalizations",
+    "appStoreReviewScreenshot",
+    "group",
+    "introductoryOffers",
+    "promotionalOffers",
+    "offerCodes",
+    "prices",
+    "pricePoints",
+    "promotedPurchase",
+    "subscriptionAvailability",
+    "winBackOffers",
+    "images",
+    "planAvailabilities",
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
+  ])).optional(),
+  limit: int().lte(200).optional(),
+  include: array(_enum(["versions", "subscriptions"])).optional(),
+  "limit[versions]": int().lte(50).optional(),
+  "limit[subscriptions]": int().lte(50).optional()
 });
 var zAppsReviewSubmissionsGetToManyRelationshipPath = object({
   id: string2()
@@ -68025,6 +69183,7 @@ var zAppsReviewSubmissionsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -68046,6 +69205,7 @@ var zAppsReviewSubmissionsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -68088,7 +69248,8 @@ var zAppsReviewSubmissionsGetToManyRelatedQuery = object({
     "gameCenterLeaderboardVersion",
     "inAppPurchaseVersion",
     "subscriptionVersion",
-    "subscriptionGroupVersion"
+    "subscriptionGroupVersion",
+    "retentionMessageVersion"
   ])).optional(),
   "fields[appStoreVersions]": array(_enum([
     "platform",
@@ -68215,7 +69376,10 @@ var zAppsSubscriptionGroupsGetToManyRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "fields[subscriptionGroupLocalizations]": array(_enum([
     "name",
@@ -68271,6 +69435,7 @@ var zAppsWebhooksGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -68292,6 +69457,7 @@ var zAppsWebhooksGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -68457,6 +69623,7 @@ var zBetaAppLocalizationsAppGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -68478,6 +69645,7 @@ var zBetaAppLocalizationsAppGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -68524,6 +69692,7 @@ var zBetaAppReviewDetailsAppGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -68545,6 +69714,7 @@ var zBetaAppReviewDetailsAppGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -68672,6 +69842,7 @@ var zBetaGroupsAppGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -68693,6 +69864,7 @@ var zBetaGroupsAppGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -68836,6 +70008,7 @@ var zBetaLicenseAgreementsAppGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -68857,6 +70030,7 @@ var zBetaLicenseAgreementsAppGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -68913,6 +70087,7 @@ var zBetaTestersAppsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -68934,6 +70109,7 @@ var zBetaTestersAppsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -69161,6 +70337,7 @@ var zBuildBetaDetailsBuildGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -69182,6 +70359,7 @@ var zBuildBetaDetailsBuildGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -69398,6 +70576,7 @@ var zBuildsAppGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -69419,6 +70598,7 @@ var zBuildsAppGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -69522,6 +70702,7 @@ var zBuildsAppStoreVersionGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -69543,6 +70724,7 @@ var zBuildsAppStoreVersionGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -69887,6 +71069,7 @@ var zBundleIdsAppGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -69908,6 +71091,7 @@ var zBundleIdsAppGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -70375,6 +71559,7 @@ var zCiBuildRunsBuildsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -70396,6 +71581,7 @@ var zCiBuildRunsBuildsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -70601,6 +71787,7 @@ var zCiProductsAppGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -70622,6 +71809,7 @@ var zCiProductsAppGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -70841,6 +72029,11 @@ var zCiProductsAppGetToOneRelatedQuery = object({
     "subscriptionGroupLocalizations",
     "versions"
   ])).optional(),
+  "fields[retentionMessages]": array(_enum([
+    "referenceName",
+    "versions",
+    "subscriptions"
+  ])).optional(),
   "fields[gameCenterEnabledVersions]": array(_enum([
     "platform",
     "versionString",
@@ -70947,6 +72140,7 @@ var zCiProductsAppGetToOneRelatedQuery = object({
     "endUserLicenseAgreement",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "appCustomProductPages",
     "inAppPurchasesV2",
@@ -70968,6 +72162,7 @@ var zCiProductsAppGetToOneRelatedQuery = object({
   "limit[appClips]": int().lte(50).optional(),
   "limit[inAppPurchases]": int().lte(50).optional(),
   "limit[subscriptionGroups]": int().lte(50).optional(),
+  "limit[retentionMessages]": int().lte(50).optional(),
   "limit[gameCenterEnabledVersions]": int().lte(50).optional(),
   "limit[appCustomProductPages]": int().lte(50).optional(),
   "limit[inAppPurchasesV2]": int().lte(50).optional(),
@@ -72090,6 +73285,7 @@ var zGameCenterAppVersionsAppStoreVersionGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -72111,6 +73307,7 @@ var zGameCenterAppVersionsAppStoreVersionGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -73868,6 +75065,7 @@ var zGameCenterEnabledVersionsCompatibleVersionsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -73889,6 +75087,7 @@ var zGameCenterEnabledVersionsCompatibleVersionsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -74417,6 +75616,7 @@ var zGameCenterGroupsGameCenterDetailsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -74438,6 +75638,7 @@ var zGameCenterGroupsGameCenterDetailsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -77062,7 +78263,10 @@ var zInAppPurchasesV2PromotedPurchaseGetToOneRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   include: array(_enum(["inAppPurchaseV2", "subscription"])).optional()
 });
@@ -77282,6 +78486,7 @@ var zPreReleaseVersionsAppGetToOneRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -77303,6 +78508,7 @@ var zPreReleaseVersionsAppGetToOneRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -77430,6 +78636,434 @@ var zProfilesDevicesGetToManyRelatedQuery = object({
   ])).optional(),
   limit: int().lte(200).optional()
 });
+var zRetentionMessageVersionsLocalizationsGetToManyRelationshipPath = object({
+  id: string2()
+});
+var zRetentionMessageVersionsLocalizationsGetToManyRelationshipQuery = object({
+  limit: int().lte(200).optional()
+});
+var zRetentionMessageVersionsLocalizationsGetToManyRelatedPath = object({
+  id: string2()
+});
+var zRetentionMessageVersionsLocalizationsGetToManyRelatedQuery = object({
+  "fields[retentionMessageLocalizations]": array(_enum([
+    "locale",
+    "header",
+    "body",
+    "retentionMessageVersion"
+  ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
+  limit: int().lte(200).optional(),
+  include: array(_enum(["retentionMessageVersion"])).optional()
+});
+var zRetentionMessageVersionsPlacementGetToOneRelationshipPath = object({
+  id: string2()
+});
+var zRetentionMessageVersionsPlacementGetToOneRelatedPath = object({
+  id: string2()
+});
+var zRetentionMessageVersionsPlacementGetToOneRelatedQuery = object({
+  "fields[appAssetLibraryPlacements]": array(_enum([
+    "mediaType",
+    "placementType",
+    "placementGroup",
+    "createdDate",
+    "lastModifiedDate",
+    "state",
+    "stateDetails",
+    "image",
+    "video",
+    "appEventLocalization",
+    "appStoreVersionLocalization",
+    "appCustomProductPageLocalization",
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
+  ])).optional(),
+  "fields[appAssetLibraryImages]": array(_enum([
+    "category",
+    "createdDate",
+    "lastModifiedDate",
+    "fileName",
+    "fileSize",
+    "imageAsset",
+    "referenceName",
+    "specId",
+    "state",
+    "stateDetails",
+    "uploadOperations",
+    "placements"
+  ])).optional(),
+  "fields[appAssetLibraryVideos]": array(_enum([
+    "category",
+    "createdDate",
+    "lastModifiedDate",
+    "fileName",
+    "fileSize",
+    "previewFrameImage",
+    "previewFrameTimeCode",
+    "referenceName",
+    "specId",
+    "state",
+    "stateDetails",
+    "uploadOperations",
+    "videoAsset",
+    "placements"
+  ])).optional(),
+  "fields[appEventLocalizations]": array(_enum([
+    "locale",
+    "name",
+    "shortDescription",
+    "longDescription",
+    "appEvent",
+    "appEventScreenshots",
+    "appEventVideoClips",
+    "placements"
+  ])).optional(),
+  "fields[appStoreVersionLocalizations]": array(_enum([
+    "description",
+    "locale",
+    "keywords",
+    "marketingUrl",
+    "promotionalText",
+    "supportUrl",
+    "whatsNew",
+    "appStoreVersion",
+    "appScreenshotSets",
+    "appPreviewSets",
+    "searchKeywords",
+    "placements"
+  ])).optional(),
+  "fields[appCustomProductPageLocalizations]": array(_enum([
+    "locale",
+    "promotionalText",
+    "appCustomProductPageVersion",
+    "appScreenshotSets",
+    "appPreviewSets",
+    "searchKeywords",
+    "placements"
+  ])).optional(),
+  "fields[appStoreVersionExperimentTreatmentLocalizations]": array(_enum([
+    "locale",
+    "appStoreVersionExperimentTreatment",
+    "appScreenshotSets",
+    "appPreviewSets",
+    "placements"
+  ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
+  include: array(_enum([
+    "image",
+    "video",
+    "appEventLocalization",
+    "appStoreVersionLocalization",
+    "appCustomProductPageLocalization",
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
+  ])).optional()
+});
+var zRetentionMessagesSubscriptionsGetToManyRelationshipPath = object({
+  id: string2()
+});
+var zRetentionMessagesSubscriptionsGetToManyRelationshipQuery = object({
+  limit: int().lte(200).optional()
+});
+var zRetentionMessagesSubscriptionsGetToManyRelatedPath = object({
+  id: string2()
+});
+var zRetentionMessagesSubscriptionsGetToManyRelatedQuery = object({
+  "filter[productId]": array(string2()).optional(),
+  "filter[name]": array(string2()).optional(),
+  "filter[state]": array(_enum([
+    "MISSING_METADATA",
+    "READY_TO_SUBMIT",
+    "WAITING_FOR_REVIEW",
+    "IN_REVIEW",
+    "DEVELOPER_ACTION_NEEDED",
+    "PENDING_BINARY_APPROVAL",
+    "APPROVED",
+    "DEVELOPER_REMOVED_FROM_SALE",
+    "REMOVED_FROM_SALE",
+    "REJECTED"
+  ])).optional(),
+  sort: array(_enum(["name", "-name"])).optional(),
+  "fields[subscriptions]": array(_enum([
+    "name",
+    "productId",
+    "familySharable",
+    "state",
+    "subscriptionPeriod",
+    "reviewNote",
+    "groupLevel",
+    "multiSeatStatus",
+    "marketSettings",
+    "subscriptionLocalizations",
+    "appStoreReviewScreenshot",
+    "group",
+    "introductoryOffers",
+    "promotionalOffers",
+    "offerCodes",
+    "prices",
+    "pricePoints",
+    "promotedPurchase",
+    "subscriptionAvailability",
+    "winBackOffers",
+    "images",
+    "planAvailabilities",
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
+  ])).optional(),
+  "fields[subscriptionLocalizations]": array(_enum([
+    "name",
+    "locale",
+    "description",
+    "state",
+    "subscription"
+  ])).optional(),
+  "fields[subscriptionAppStoreReviewScreenshots]": array(_enum([
+    "fileSize",
+    "fileName",
+    "sourceFileChecksum",
+    "imageAsset",
+    "assetToken",
+    "assetType",
+    "uploadOperations",
+    "assetDeliveryState",
+    "subscription"
+  ])).optional(),
+  "fields[subscriptionGroups]": array(_enum([
+    "referenceName",
+    "subscriptions",
+    "subscriptionGroupLocalizations",
+    "versions"
+  ])).optional(),
+  "fields[subscriptionIntroductoryOffers]": array(_enum([
+    "startDate",
+    "endDate",
+    "duration",
+    "offerMode",
+    "numberOfPeriods",
+    "targetSubscriptionPlanType",
+    "subscription",
+    "territory",
+    "subscriptionPricePoint"
+  ])).optional(),
+  "fields[subscriptionPromotionalOffers]": array(_enum([
+    "duration",
+    "name",
+    "numberOfPeriods",
+    "offerCode",
+    "offerMode",
+    "targetSubscriptionPlanType",
+    "subscription",
+    "prices"
+  ])).optional(),
+  "fields[subscriptionOfferCodes]": array(_enum([
+    "name",
+    "customerEligibilities",
+    "offerEligibility",
+    "duration",
+    "offerMode",
+    "numberOfPeriods",
+    "totalNumberOfCodes",
+    "productionCodeCount",
+    "sandboxCodeCount",
+    "active",
+    "autoRenewEnabled",
+    "targetSubscriptionPlanType",
+    "subscription",
+    "oneTimeUseCodes",
+    "customCodes",
+    "prices"
+  ])).optional(),
+  "fields[subscriptionPrices]": array(_enum([
+    "startDate",
+    "preserved",
+    "planType",
+    "territory",
+    "subscriptionPricePoint",
+    "additionalPriceTiers"
+  ])).optional(),
+  "fields[promotedPurchases]": array(_enum([
+    "visibleForAllUsers",
+    "enabled",
+    "state",
+    "inAppPurchaseV2",
+    "subscription"
+  ])).optional(),
+  "fields[subscriptionAvailabilities]": array(_enum(["availableInNewTerritories", "availableTerritories"])).optional(),
+  "fields[winBackOffers]": array(_enum([
+    "referenceName",
+    "offerId",
+    "duration",
+    "offerMode",
+    "periodCount",
+    "customerEligibilityPaidSubscriptionDurationInMonths",
+    "customerEligibilityTimeSinceLastSubscribedInMonths",
+    "customerEligibilityWaitBetweenOffersInMonths",
+    "startDate",
+    "endDate",
+    "priority",
+    "promotionIntent",
+    "targetSubscriptionPlanType",
+    "prices"
+  ])).optional(),
+  "fields[subscriptionImages]": array(_enum([
+    "fileSize",
+    "fileName",
+    "sourceFileChecksum",
+    "assetToken",
+    "imageAsset",
+    "uploadOperations",
+    "state",
+    "subscription"
+  ])).optional(),
+  "fields[subscriptionPlanAvailabilities]": array(_enum([
+    "availableInNewTerritories",
+    "planType",
+    "availableTerritories"
+  ])).optional(),
+  "fields[subscriptionVersions]": array(_enum([
+    "version",
+    "state",
+    "subscription",
+    "image",
+    "images",
+    "localizations"
+  ])).optional(),
+  "fields[retentionOffers]": array(_enum([
+    "referenceName",
+    "offerId",
+    "duration",
+    "offerMode",
+    "periodCount",
+    "customerEligibilityPaidSubscriptionDurationInMonths",
+    "customerEligibilityWaitBetweenOffersInMonths",
+    "targetSubscriptionPlanType",
+    "subscription",
+    "prices"
+  ])).optional(),
+  "fields[retentionMessages]": array(_enum([
+    "referenceName",
+    "versions",
+    "subscriptions"
+  ])).optional(),
+  limit: int().lte(200).optional(),
+  include: array(_enum([
+    "subscriptionLocalizations",
+    "appStoreReviewScreenshot",
+    "group",
+    "introductoryOffers",
+    "promotionalOffers",
+    "offerCodes",
+    "prices",
+    "promotedPurchase",
+    "subscriptionAvailability",
+    "winBackOffers",
+    "images",
+    "planAvailabilities",
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
+  ])).optional(),
+  "limit[subscriptionLocalizations]": int().lte(50).optional(),
+  "limit[introductoryOffers]": int().lte(50).optional(),
+  "limit[promotionalOffers]": int().lte(50).optional(),
+  "limit[offerCodes]": int().lte(50).optional(),
+  "limit[prices]": int().lte(50).optional(),
+  "limit[winBackOffers]": int().lte(50).optional(),
+  "limit[images]": int().lte(50).optional(),
+  "limit[planAvailabilities]": int().lte(50).optional(),
+  "limit[versions]": int().lte(50).optional(),
+  "limit[retentionOffers]": int().lte(50).optional(),
+  "limit[retentionMessageOffers]": int().lte(50).optional()
+});
+var zRetentionMessagesVersionsGetToManyRelationshipPath = object({
+  id: string2()
+});
+var zRetentionMessagesVersionsGetToManyRelationshipQuery = object({
+  limit: int().lte(200).optional()
+});
+var zRetentionMessagesVersionsGetToManyRelatedPath = object({
+  id: string2()
+});
+var zRetentionMessagesVersionsGetToManyRelatedQuery = object({
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
+  "fields[retentionMessages]": array(_enum([
+    "referenceName",
+    "versions",
+    "subscriptions"
+  ])).optional(),
+  "fields[retentionMessageLocalizations]": array(_enum([
+    "locale",
+    "header",
+    "body",
+    "retentionMessageVersion"
+  ])).optional(),
+  "fields[appAssetLibraryPlacements]": array(_enum([
+    "mediaType",
+    "placementType",
+    "placementGroup",
+    "createdDate",
+    "lastModifiedDate",
+    "state",
+    "stateDetails",
+    "image",
+    "video",
+    "appEventLocalization",
+    "appStoreVersionLocalization",
+    "appCustomProductPageLocalization",
+    "appStoreVersionExperimentTreatmentLocalization",
+    "retentionMessageVersion"
+  ])).optional(),
+  limit: int().lte(200).optional(),
+  include: array(_enum([
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
+  "limit[localizations]": int().lte(50).optional()
+});
+var zRetentionOffersPricesGetToManyRelationshipPath = object({
+  id: string2()
+});
+var zRetentionOffersPricesGetToManyRelationshipQuery = object({
+  limit: int().lte(200).optional()
+});
+var zRetentionOffersPricesGetToManyRelatedPath = object({
+  id: string2()
+});
+var zRetentionOffersPricesGetToManyRelatedQuery = object({
+  "filter[territory]": array(string2()).optional(),
+  "fields[retentionOfferPrices]": array(_enum(["territory", "subscriptionPricePoint"])).optional(),
+  "fields[territories]": array(_enum(["currency"])).optional(),
+  "fields[subscriptionPricePoints]": array(_enum([
+    "customerPrice",
+    "proceeds",
+    "proceedsYear2",
+    "territory",
+    "equalizations",
+    "adjustedEqualizations"
+  ])).optional(),
+  limit: int().lte(200).optional(),
+  include: array(_enum(["territory", "subscriptionPricePoint"])).optional()
+});
 var zReviewSubmissionsItemsGetToManyRelationshipPath = object({
   id: string2()
 });
@@ -77457,7 +79091,8 @@ var zReviewSubmissionsItemsGetToManyRelatedQuery = object({
     "gameCenterLeaderboardVersion",
     "inAppPurchaseVersion",
     "subscriptionVersion",
-    "subscriptionGroupVersion"
+    "subscriptionGroupVersion",
+    "retentionMessageVersion"
   ])).optional(),
   "fields[appStoreVersions]": array(_enum([
     "platform",
@@ -77621,6 +79256,12 @@ var zReviewSubmissionsItemsGetToManyRelatedQuery = object({
     "subscriptionGroup",
     "localizations"
   ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
     "appStoreVersion",
@@ -77638,7 +79279,8 @@ var zReviewSubmissionsItemsGetToManyRelatedQuery = object({
     "gameCenterLeaderboardVersion",
     "inAppPurchaseVersion",
     "subscriptionVersion",
-    "subscriptionGroupVersion"
+    "subscriptionGroupVersion",
+    "retentionMessageVersion"
   ])).optional()
 });
 var zScmProvidersRepositoriesGetToManyRelationshipPath = object({
@@ -77859,7 +79501,10 @@ var zSubscriptionGroupsSubscriptionsGetToManyRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "fields[subscriptionLocalizations]": array(_enum([
     "name",
@@ -77929,7 +79574,8 @@ var zSubscriptionGroupsSubscriptionsGetToManyRelatedQuery = object({
     "preserved",
     "planType",
     "territory",
-    "subscriptionPricePoint"
+    "subscriptionPricePoint",
+    "additionalPriceTiers"
   ])).optional(),
   "fields[promotedPurchases]": array(_enum([
     "visibleForAllUsers",
@@ -77978,6 +79624,23 @@ var zSubscriptionGroupsSubscriptionsGetToManyRelatedQuery = object({
     "images",
     "localizations"
   ])).optional(),
+  "fields[retentionOffers]": array(_enum([
+    "referenceName",
+    "offerId",
+    "duration",
+    "offerMode",
+    "periodCount",
+    "customerEligibilityPaidSubscriptionDurationInMonths",
+    "customerEligibilityWaitBetweenOffersInMonths",
+    "targetSubscriptionPlanType",
+    "subscription",
+    "prices"
+  ])).optional(),
+  "fields[retentionMessages]": array(_enum([
+    "referenceName",
+    "versions",
+    "subscriptions"
+  ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum([
     "subscriptionLocalizations",
@@ -77992,7 +79655,10 @@ var zSubscriptionGroupsSubscriptionsGetToManyRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "limit[subscriptionLocalizations]": int().lte(50).optional(),
   "limit[introductoryOffers]": int().lte(50).optional(),
@@ -78002,7 +79668,9 @@ var zSubscriptionGroupsSubscriptionsGetToManyRelatedQuery = object({
   "limit[winBackOffers]": int().lte(50).optional(),
   "limit[images]": int().lte(50).optional(),
   "limit[planAvailabilities]": int().lte(50).optional(),
-  "limit[versions]": int().lte(50).optional()
+  "limit[versions]": int().lte(50).optional(),
+  "limit[retentionOffers]": int().lte(50).optional(),
+  "limit[retentionMessageOffers]": int().lte(50).optional()
 });
 var zSubscriptionGroupsVersionsGetToManyRelationshipPath = object({
   id: string2()
@@ -78216,6 +79884,30 @@ var zSubscriptionPricePointsEqualizationsGetToManyRelatedQuery = object({
   limit: int().lte(8e3).optional(),
   include: array(_enum(["territory"])).optional()
 });
+var zSubscriptionPricesAdditionalPriceTiersGetToManyRelationshipPath = object({
+  id: string2()
+});
+var zSubscriptionPricesAdditionalPriceTiersGetToManyRelationshipQuery = object({
+  limit: int().lte(200).optional()
+});
+var zSubscriptionPricesAdditionalPriceTiersGetToManyRelatedPath = object({
+  id: string2()
+});
+var zSubscriptionPricesAdditionalPriceTiersGetToManyRelatedQuery = object({
+  "filter[subscription]": array(string2()).optional(),
+  "filter[territory]": array(string2()).optional(),
+  "fields[subscriptionPriceTiers]": array(_enum(["minQuantity", "subscriptionPricePoint"])).optional(),
+  "fields[subscriptionPricePoints]": array(_enum([
+    "customerPrice",
+    "proceeds",
+    "proceedsYear2",
+    "territory",
+    "equalizations",
+    "adjustedEqualizations"
+  ])).optional(),
+  limit: int().lte(200).optional(),
+  include: array(_enum(["subscriptionPricePoint"])).optional()
+});
 var zSubscriptionPromotionalOffersPricesGetToManyRelationshipPath = object({
   id: string2()
 });
@@ -78344,7 +80036,10 @@ var zSubscriptionsAppStoreReviewScreenshotGetToOneRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   include: array(_enum(["subscription"])).optional()
 });
@@ -78391,7 +80086,10 @@ var zSubscriptionsImagesGetToManyRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum(["subscription"])).optional()
@@ -78445,7 +80143,10 @@ var zSubscriptionsIntroductoryOffersGetToManyRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "fields[territories]": array(_enum(["currency"])).optional(),
   "fields[subscriptionPricePoints]": array(_enum([
@@ -78515,7 +80216,10 @@ var zSubscriptionsOfferCodesGetToManyRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "fields[subscriptionOfferCodeOneTimeUseCodes]": array(_enum([
     "numberOfCodes",
@@ -78613,7 +80317,8 @@ var zSubscriptionsPricesGetToManyRelatedQuery = object({
     "preserved",
     "planType",
     "territory",
-    "subscriptionPricePoint"
+    "subscriptionPricePoint",
+    "additionalPriceTiers"
   ])).optional(),
   "fields[territories]": array(_enum(["currency"])).optional(),
   "fields[subscriptionPricePoints]": array(_enum([
@@ -78624,8 +80329,14 @@ var zSubscriptionsPricesGetToManyRelatedQuery = object({
     "equalizations",
     "adjustedEqualizations"
   ])).optional(),
+  "fields[subscriptionPriceTiers]": array(_enum(["minQuantity", "subscriptionPricePoint"])).optional(),
   limit: int().lte(200).optional(),
-  include: array(_enum(["territory", "subscriptionPricePoint"])).optional()
+  include: array(_enum([
+    "territory",
+    "subscriptionPricePoint",
+    "additionalPriceTiers"
+  ])).optional(),
+  "limit[additionalPriceTiers]": int().lte(50).optional()
 });
 var zSubscriptionsPromotedPurchaseGetToOneRelationshipPath = object({
   id: string2()
@@ -78683,7 +80394,10 @@ var zSubscriptionsPromotedPurchaseGetToOneRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   include: array(_enum(["inAppPurchaseV2", "subscription"])).optional()
 });
@@ -78731,9 +80445,184 @@ var zSubscriptionsPromotionalOffersGetToManyRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "fields[subscriptionPromotionalOfferPrices]": array(_enum(["territory", "subscriptionPricePoint"])).optional(),
+  limit: int().lte(200).optional(),
+  include: array(_enum(["subscription", "prices"])).optional(),
+  "limit[prices]": int().lte(50).optional()
+});
+var zSubscriptionsRetentionMessageGetToOneRelationshipPath = object({
+  id: string2()
+});
+var zSubscriptionsRetentionMessageUpdateToOneRelationshipPath = object({
+  id: string2()
+});
+var zSubscriptionsRetentionMessageUpdateToOneRelationshipResponse = _void2();
+var zSubscriptionsRetentionMessageGetToOneRelatedPath = object({
+  id: string2()
+});
+var zSubscriptionsRetentionMessageGetToOneRelatedQuery = object({
+  "fields[retentionMessages]": array(_enum([
+    "referenceName",
+    "versions",
+    "subscriptions"
+  ])).optional(),
+  "fields[retentionMessageVersions]": array(_enum([
+    "state",
+    "retentionMessage",
+    "localizations",
+    "placement"
+  ])).optional(),
+  "fields[subscriptions]": array(_enum([
+    "name",
+    "productId",
+    "familySharable",
+    "state",
+    "subscriptionPeriod",
+    "reviewNote",
+    "groupLevel",
+    "multiSeatStatus",
+    "marketSettings",
+    "subscriptionLocalizations",
+    "appStoreReviewScreenshot",
+    "group",
+    "introductoryOffers",
+    "promotionalOffers",
+    "offerCodes",
+    "prices",
+    "pricePoints",
+    "promotedPurchase",
+    "subscriptionAvailability",
+    "winBackOffers",
+    "images",
+    "planAvailabilities",
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
+  ])).optional(),
+  include: array(_enum(["versions", "subscriptions"])).optional(),
+  "limit[versions]": int().lte(50).optional(),
+  "limit[subscriptions]": int().lte(50).optional()
+});
+var zSubscriptionsRetentionMessageOffersDeleteToManyRelationshipPath = object({
+  id: string2()
+});
+var zSubscriptionsRetentionMessageOffersDeleteToManyRelationshipResponse = _void2();
+var zSubscriptionsRetentionMessageOffersGetToManyRelationshipPath = object({
+  id: string2()
+});
+var zSubscriptionsRetentionMessageOffersGetToManyRelationshipQuery = object({
+  limit: int().lte(200).optional()
+});
+var zSubscriptionsRetentionMessageOffersCreateToManyRelationshipPath = object({
+  id: string2()
+});
+var zSubscriptionsRetentionMessageOffersCreateToManyRelationshipResponse = _void2();
+var zSubscriptionsRetentionMessageOffersGetToManyRelatedPath = object({
+  id: string2()
+});
+var zSubscriptionsRetentionMessageOffersGetToManyRelatedQuery = object({
+  "fields[retentionOffers]": array(_enum([
+    "referenceName",
+    "offerId",
+    "duration",
+    "offerMode",
+    "periodCount",
+    "customerEligibilityPaidSubscriptionDurationInMonths",
+    "customerEligibilityWaitBetweenOffersInMonths",
+    "targetSubscriptionPlanType",
+    "subscription",
+    "prices"
+  ])).optional(),
+  "fields[subscriptions]": array(_enum([
+    "name",
+    "productId",
+    "familySharable",
+    "state",
+    "subscriptionPeriod",
+    "reviewNote",
+    "groupLevel",
+    "multiSeatStatus",
+    "marketSettings",
+    "subscriptionLocalizations",
+    "appStoreReviewScreenshot",
+    "group",
+    "introductoryOffers",
+    "promotionalOffers",
+    "offerCodes",
+    "prices",
+    "pricePoints",
+    "promotedPurchase",
+    "subscriptionAvailability",
+    "winBackOffers",
+    "images",
+    "planAvailabilities",
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
+  ])).optional(),
+  "fields[retentionOfferPrices]": array(_enum(["territory", "subscriptionPricePoint"])).optional(),
+  limit: int().lte(200).optional(),
+  include: array(_enum(["subscription", "prices"])).optional(),
+  "limit[prices]": int().lte(50).optional()
+});
+var zSubscriptionsRetentionOffersGetToManyRelationshipPath = object({
+  id: string2()
+});
+var zSubscriptionsRetentionOffersGetToManyRelationshipQuery = object({
+  limit: int().lte(200).optional()
+});
+var zSubscriptionsRetentionOffersGetToManyRelatedPath = object({
+  id: string2()
+});
+var zSubscriptionsRetentionOffersGetToManyRelatedQuery = object({
+  "fields[retentionOffers]": array(_enum([
+    "referenceName",
+    "offerId",
+    "duration",
+    "offerMode",
+    "periodCount",
+    "customerEligibilityPaidSubscriptionDurationInMonths",
+    "customerEligibilityWaitBetweenOffersInMonths",
+    "targetSubscriptionPlanType",
+    "subscription",
+    "prices"
+  ])).optional(),
+  "fields[subscriptions]": array(_enum([
+    "name",
+    "productId",
+    "familySharable",
+    "state",
+    "subscriptionPeriod",
+    "reviewNote",
+    "groupLevel",
+    "multiSeatStatus",
+    "marketSettings",
+    "subscriptionLocalizations",
+    "appStoreReviewScreenshot",
+    "group",
+    "introductoryOffers",
+    "promotionalOffers",
+    "offerCodes",
+    "prices",
+    "pricePoints",
+    "promotedPurchase",
+    "subscriptionAvailability",
+    "winBackOffers",
+    "images",
+    "planAvailabilities",
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
+  ])).optional(),
+  "fields[retentionOfferPrices]": array(_enum(["territory", "subscriptionPricePoint"])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum(["subscription", "prices"])).optional(),
   "limit[prices]": int().lte(50).optional()
@@ -78790,7 +80679,10 @@ var zSubscriptionsSubscriptionLocalizationsGetToManyRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   limit: int().lte(200).optional(),
   include: array(_enum(["subscription"])).optional()
@@ -78847,7 +80739,10 @@ var zSubscriptionsVersionsGetToManyRelatedQuery = object({
     "winBackOffers",
     "images",
     "planAvailabilities",
-    "versions"
+    "versions",
+    "retentionOffers",
+    "retentionMessage",
+    "retentionMessageOffers"
   ])).optional(),
   "fields[subscriptionImages]": array(_enum([
     "fileSize",
@@ -78927,6 +80822,7 @@ var zUserInvitationsVisibleAppsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -78948,6 +80844,7 @@ var zUserInvitationsVisibleAppsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
@@ -79010,6 +80907,7 @@ var zUsersVisibleAppsGetToManyRelatedQuery = object({
     "subscriptionStatusUrlVersionForSandbox",
     "contentRightsDeclaration",
     "streamlinedPurchasingEnabled",
+    "groupPurchaseInvitationMode",
     "accessibilityDeclarations",
     "appEncryptionDeclarations",
     "appStoreIcon",
@@ -79031,6 +80929,7 @@ var zUsersVisibleAppsGetToManyRelatedQuery = object({
     "appAvailabilityV2",
     "inAppPurchases",
     "subscriptionGroups",
+    "retentionMessages",
     "gameCenterEnabledVersions",
     "performanceOverviews",
     "perfPowerMetrics",
