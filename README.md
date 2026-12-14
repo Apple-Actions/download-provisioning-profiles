@@ -172,6 +172,26 @@ Including signing certificate secrets:
 
 `profile-type` is optional. When omitted, every ACTIVE profile for the bundle ID is downloaded.
 
+### Multiple bundle IDs (app extensions, App Clips)
+
+`bundle-id` accepts several bundle IDs separated by newlines or commas. All profiles are fetched in a single API request:
+
+```yaml
+- name: Download Provisioning Profiles
+  uses: apple-actions/download-provisioning-profiles@v7
+  with:
+    bundle-id: |
+      com.example.App
+      com.example.App.widget
+      com.example.App.Clip
+    profile-type: 'IOS_APP_STORE'
+    issuer-id: ${{ vars.APPSTORE_ISSUER_ID }}
+    api-key-id: ${{ vars.APPSTORE_API_KEY_ID }}
+    api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+```
+
+`bundle-id: 'com.example.App, com.example.App.Clip'` works too. `profile-type` applies to every bundle ID. A bundle ID with no ACTIVE profile logs a warning and the rest are still downloaded; the step fails only if no profile is found for any of them. To fail on a specific missing profile, check the `profiles` output (see below).
+
 ## macOS: App Store and Developer ID
 
 A macOS app that ships to TestFlight / the Mac App Store and as a notarized Developer ID DMG needs a `MAC_APP_STORE` and a `MAC_APP_DIRECT` profile. Omit `profile-type` to get both in one step:
