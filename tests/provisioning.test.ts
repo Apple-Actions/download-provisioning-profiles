@@ -66,7 +66,7 @@ describe('downloadActiveProvisioningProfiles', () => {
     ).rejects.toThrow(`No applications found with bundle id '${bundleId}'.`)
   })
 
-  it('throws when identifier filter leaves no usable profiles', async () => {
+  it('throws when identifier filter only returns other apps', async () => {
     getCollection.mockResolvedValue(
       response({
         data: [
@@ -80,9 +80,7 @@ describe('downloadActiveProvisioningProfiles', () => {
     )
     await expect(
       downloadActiveProvisioningProfiles('key', 'issuer', 'keyId', [bundleId])
-    ).rejects.toThrow(
-      `Unable to find 'ACTIVE' profiles for bundleId '${bundleId}'.`
-    )
+    ).rejects.toThrow(`No applications found with bundle id '${bundleId}'.`)
   })
 
   it('filters out INACTIVE profiles', async () => {
@@ -250,9 +248,13 @@ describe('downloadActiveProvisioningProfiles', () => {
     )
     expect(profiles.map(p => p.id)).toEqual(['app', 'widget'])
     expect(getCollection).toHaveBeenCalledTimes(1)
-    expect(getCollection.mock.calls[0][0].query).toMatchObject({
-      'filter[identifier]': [bundleId, widget]
-    })
+    expect(getCollection).toHaveBeenCalledWith(
+      expect.objectContaining({
+        query: expect.objectContaining({
+          'filter[identifier]': [bundleId, widget]
+        })
+      })
+    )
     expect(warn).not.toHaveBeenCalled()
   })
 

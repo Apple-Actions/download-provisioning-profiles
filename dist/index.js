@@ -19679,6 +19679,9 @@ function setFailed(message2) {
 function error(message2, properties = {}) {
   issueCommand("error", toCommandProperties(properties), message2 instanceof Error ? message2.toString() : message2);
 }
+function warning(message2, properties = {}) {
+  issueCommand("warning", toCommandProperties(properties), message2 instanceof Error ? message2.toString() : message2);
+}
 function info(message2) {
   process.stdout.write(message2 + os4.EOL);
 }
@@ -81300,27 +81303,55 @@ var zGameCenterMatchmakingRulesMatchmakingRuleErrorsGetMetricsQuery = object({
 function isActiveProfile(attributes, type) {
   return attributes.profileState === "ACTIVE" && (type ? attributes.profileType === type : true);
 }
-async function downloadActiveProvisioningProfiles(privateKey, issuerId, privateKeyId, bundleId, profileType) {
+function parseBundleIds(input) {
+  const ids = input.split(/[\n,]/).map((id) => id.trim()).filter((id) => id.length > 0);
+  return [...new Set(ids)];
+}
+async function downloadActiveProvisioningProfiles(privateKey, issuerId, privateKeyId, bundleIds, profileType, warn = () => {
+}) {
+  if (bundleIds.length === 0) {
+    throw new Error("At least one bundle id must be provided.");
+  }
   const client2 = createClient2({ privateKey, issuerId, privateKeyId });
-  const { data: bundleIds } = await bundleIdsGetCollection({
+  const { data: response } = await bundleIdsGetCollection({
     client: client2,
     throwOnError: true,
     query: {
-      "filter[identifier]": [bundleId],
+      "filter[identifier]": bundleIds,
       include: ["profiles"]
     }
   });
-  if (bundleIds.data.length <= 0) {
-    throw new Error(`No applications found with bundle id '${bundleId}'.`);
-  }
-  const profileIds = bundleIds.data.filter((value) => value.attributes?.identifier === bundleId).flatMap((bundle) => bundle.relationships?.profiles?.data ?? []).map((data) => data.id);
-  const profiles = bundleIds.included?.filter(
-    (i) => i.type === "profiles" && profileIds.includes(i.id) && i.attributes !== void 0 && isActiveProfile(i.attributes, profileType)
-  );
-  if (!(profiles && profiles.length > 0)) {
-    throw new Error(
-      `Unable to find 'ACTIVE' profiles for bundleId '${bundleId}'.`
+  const profiles = [];
+  const failures = [];
+  for (const bundleId of bundleIds) {
+    const bundles = response.data.filter(
+      (value) => value.attributes?.identifier === bundleId
     );
+    if (bundles.length <= 0) {
+      failures.push(`No applications found with bundle id '${bundleId}'.`);
+      continue;
+    }
+    const profileIds = bundles.flatMap((bundle) => bundle.relationships?.profiles?.data ?? []).map((data) => data.id);
+    const found = response.included?.filter(
+      (i) => i.type === "profiles" && profileIds.includes(i.id) && i.attributes !== void 0 && isActiveProfile(i.attributes, profileType)
+    ) ?? [];
+    if (found.length <= 0) {
+      failures.push(
+        `Unable to find 'ACTIVE' profiles for bundleId '${bundleId}'.`
+      );
+      continue;
+    }
+    for (const profile of found) {
+      if (!profiles.some((existing) => existing.id === profile.id)) {
+        profiles.push(profile);
+      }
+    }
+  }
+  if (profiles.length <= 0) {
+    throw new Error(failures.join(" "));
+  }
+  for (const failure2 of failures) {
+    warn(failure2);
   }
   return profiles;
 }
@@ -81328,7 +81359,7 @@ async function downloadActiveProvisioningProfiles(privateKey, issuerId, privateK
 // src/main.ts
 async function run() {
   try {
-    const bundleId = getInput("bundle-id");
+    const bundleIds = parseBundleIds(getInput("bundle-id"));
     const apiKeyId = getInput("api-key-id");
     const apiPrivateKey = getInput("api-private-key");
     const issuerId = getInput("issuer-id");
@@ -81337,8 +81368,9 @@ async function run() {
       apiPrivateKey,
       issuerId,
       apiKeyId,
-      bundleId,
-      profileType
+      bundleIds,
+      profileType,
+      warning
     );
     if (!process.env.HOME) {
       throw new Error("Environment variable `HOME` is not defined!");
