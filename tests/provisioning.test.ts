@@ -1,6 +1,9 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 import {bundleIdsGetCollection, createClient} from 'appstore-connect-sdk'
-import {downloadActiveProvisioningProfiles} from '../src/provisioning'
+import {
+  downloadActiveProvisioningProfiles,
+  parseBundleIds
+} from '../src/provisioning'
 
 vi.mock('appstore-connect-sdk', () => ({
   createClient: vi.fn(() => ({})),
@@ -59,11 +62,11 @@ describe('downloadActiveProvisioningProfiles', () => {
   it('throws when no applications are found', async () => {
     getCollection.mockResolvedValue(response({data: []}) as never)
     await expect(
-      downloadActiveProvisioningProfiles('key', 'issuer', 'keyId', bundleId)
+      downloadActiveProvisioningProfiles('key', 'issuer', 'keyId', [bundleId])
     ).rejects.toThrow(`No applications found with bundle id '${bundleId}'.`)
   })
 
-  it('throws when identifier filter leaves no usable profiles', async () => {
+  it('throws when identifier filter only returns other apps', async () => {
     getCollection.mockResolvedValue(
       response({
         data: [
@@ -76,10 +79,8 @@ describe('downloadActiveProvisioningProfiles', () => {
       }) as never
     )
     await expect(
-      downloadActiveProvisioningProfiles('key', 'issuer', 'keyId', bundleId)
-    ).rejects.toThrow(
-      `Unable to find 'ACTIVE' profiles for bundleId '${bundleId}'.`
-    )
+      downloadActiveProvisioningProfiles('key', 'issuer', 'keyId', [bundleId])
+    ).rejects.toThrow(`No applications found with bundle id '${bundleId}'.`)
   })
 
   it('filters out INACTIVE profiles', async () => {
@@ -103,7 +104,7 @@ describe('downloadActiveProvisioningProfiles', () => {
       'key',
       'issuer',
       'keyId',
-      bundleId
+      [bundleId]
     )
     expect(profiles.map(p => p.id)).toEqual(['active'])
   })
@@ -129,7 +130,7 @@ describe('downloadActiveProvisioningProfiles', () => {
       'key',
       'issuer',
       'keyId',
-      bundleId,
+      [bundleId],
       'IOS_APP_DEVELOPMENT'
     )
     expect(profiles.map(p => p.id)).toEqual(['dev'])
@@ -152,7 +153,7 @@ describe('downloadActiveProvisioningProfiles', () => {
         'key',
         'issuer',
         'keyId',
-        bundleId,
+        [bundleId],
         'IOS_APP_DEVELOPMENT'
       )
     ).rejects.toThrow(
@@ -181,7 +182,7 @@ describe('downloadActiveProvisioningProfiles', () => {
       'key',
       'issuer',
       'keyId',
-      bundleId
+      [bundleId]
     )
     expect(profiles.map(p => p.id)).toEqual(['p1', 'p2'])
     expect(createClient).toHaveBeenCalledWith({
@@ -207,8 +208,129 @@ describe('downloadActiveProvisioningProfiles', () => {
       'key',
       'issuer',
       'keyId',
-      bundleId
+      [bundleId]
     )
     expect(profiles.map(p => p.id)).toEqual(['linked'])
+  })
+
+  it('throws when no bundle ids are given', async () => {
+    await expect(
+      downloadActiveProvisioningProfiles('key', 'issuer', 'keyId', [])
+    ).rejects.toThrow('At least one bundle id must be provided.')
+    expect(getCollection).not.toHaveBeenCalled()
+  })
+
+  it('returns profiles for several bundle ids from one request', async () => {
+    const widget = 'com.example.app.widget'
+    getCollection.mockResolvedValue(
+      response({
+        data: [
+          {
+            attributes: {identifier: bundleId},
+            relationships: {profiles: {data: [{id: 'app'}]}}
+          },
+          {
+            attributes: {identifier: widget},
+            relationships: {profiles: {data: [{id: 'widget'}]}}
+          }
+        ],
+        included: [profile('app', {}), profile('widget', {})]
+      }) as never
+    )
+    const warn = vi.fn()
+    const profiles = await downloadActiveProvisioningProfiles(
+      'key',
+      'issuer',
+      'keyId',
+      [bundleId, widget],
+      undefined,
+      warn
+    )
+    expect(profiles.map(p => p.id)).toEqual(['app', 'widget'])
+    expect(getCollection).toHaveBeenCalledTimes(1)
+    expect(getCollection).toHaveBeenCalledWith(
+      expect.objectContaining({
+        query: expect.objectContaining({
+          'filter[identifier]': [bundleId, widget]
+        })
+      })
+    )
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('warns and continues when some bundle ids have no profiles', async () => {
+    const clip = 'com.example.app.Clip'
+    const missing = 'com.example.app.missing'
+    getCollection.mockResolvedValue(
+      response({
+        data: [
+          {
+            attributes: {identifier: bundleId},
+            relationships: {profiles: {data: [{id: 'app'}]}}
+          },
+          {
+            attributes: {identifier: clip},
+            relationships: {profiles: {data: [{id: 'clip'}]}}
+          }
+        ],
+        included: [
+          profile('app', {}),
+          profile('clip', {profileState: 'INACTIVE'})
+        ]
+      }) as never
+    )
+    const warn = vi.fn()
+    const profiles = await downloadActiveProvisioningProfiles(
+      'key',
+      'issuer',
+      'keyId',
+      [bundleId, clip, missing],
+      undefined,
+      warn
+    )
+    expect(profiles.map(p => p.id)).toEqual(['app'])
+    expect(warn.mock.calls).toEqual([
+      [`Unable to find 'ACTIVE' profiles for bundleId '${clip}'.`],
+      [`No applications found with bundle id '${missing}'.`]
+    ])
+  })
+
+  it('throws listing every bundle id when none have profiles', async () => {
+    const other = 'com.example.other'
+    getCollection.mockResolvedValue(response({data: []}) as never)
+    await expect(
+      downloadActiveProvisioningProfiles('key', 'issuer', 'keyId', [
+        bundleId,
+        other
+      ])
+    ).rejects.toThrow(
+      `No applications found with bundle id '${bundleId}'. No applications found with bundle id '${other}'.`
+    )
+  })
+})
+
+describe('parseBundleIds', () => {
+  it('accepts a single id', () => {
+    expect(parseBundleIds('com.example.app')).toEqual(['com.example.app'])
+  })
+
+  it('splits on newlines and commas, trimming and dropping blanks', () => {
+    expect(
+      parseBundleIds(
+        '\n com.example.app\ncom.example.app.widget, com.example.app.Clip ,\n\n'
+      )
+    ).toEqual([
+      'com.example.app',
+      'com.example.app.widget',
+      'com.example.app.Clip'
+    ])
+  })
+
+  it('removes duplicates', () => {
+    expect(parseBundleIds('a.b\na.b, c.d')).toEqual(['a.b', 'c.d'])
+  })
+
+  it('returns an empty list for blank input', () => {
+    expect(parseBundleIds('  \n , ')).toEqual([])
   })
 })

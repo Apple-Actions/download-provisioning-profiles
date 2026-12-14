@@ -1,14 +1,17 @@
-import {getInput, info, setOutput, setFailed} from '@actions/core'
+import {getInput, info, setOutput, setFailed, warning} from '@actions/core'
 import {mkdirP} from '@actions/io'
 import {writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {formatError} from './errors'
 import {profileFilename} from './profile-filename'
-import {downloadActiveProvisioningProfiles} from './provisioning'
+import {
+  downloadActiveProvisioningProfiles,
+  parseBundleIds
+} from './provisioning'
 
 async function run(): Promise<void> {
   try {
-    const bundleId: string = getInput('bundle-id')
+    const bundleIds = parseBundleIds(getInput('bundle-id'))
     const apiKeyId = getInput('api-key-id')
     const apiPrivateKey = getInput('api-private-key')
     const issuerId = getInput('issuer-id')
@@ -18,8 +21,9 @@ async function run(): Promise<void> {
       apiPrivateKey,
       issuerId,
       apiKeyId,
-      bundleId,
-      profileType
+      bundleIds,
+      profileType,
+      warning
     )
 
     if (!process.env.HOME) {
